@@ -40,7 +40,7 @@ public static class EffectsSmoke
                             case 5: Call(viz, "DrawCode", h, dt); break;
                             case 6: Call(viz, "DrawRadial", h, dt); break;
                             case 7: Call(viz, "DrawScope", h, dt); break;
-                            default: Call(viz, mode < 18 ? "DrawEffect" : "DrawDream", h, dt); break;
+                            default: Call(viz, mode < 18 || mode >= 22 ? "DrawEffect" : "DrawDream", h, dt); break;
                         }
     }
     public static string Run(Assembly assembly, string folder)
@@ -48,7 +48,7 @@ public static class EffectsSmoke
         object viz = Activator.CreateInstance(assembly.GetType("TermVis.Viz"), true);
         object screen = Get(viz, "scr"), rings = Get(viz, "rings");
         string[] modes = (string[])Get(viz, "ModeNames"), themes = (string[])Get(viz, "ThemeNames");
-        Check(modes.Length == 22 && themes.Length == 25, "Mode / palette counts");
+        Check(modes.Length == 28 && themes.Length == 31, "Mode / palette counts");
         foreach (string theme in themes)
         {
             Check((bool)Call(viz, "Apply", "theme", theme), "Theme parse " + theme);
@@ -126,8 +126,9 @@ public static class EffectsSmoke
         // Each scene must visibly respond to changed audio, with the same clock and dimensions.
         Set(screen,"W",100); Set(screen,"H",32);
         Set(screen,"Ch",new char[3200]); Set(screen,"Fg",new int[3200]); Set(screen,"Bg",new int[3200]);
-        for (int mode = 8; mode < 18; mode++)
+        for (int mode = 8; mode < modes.Length; mode++)
         {
+            if (mode >= 18 && mode < 22) continue;
             Set(viz,"Mode",mode);
             string[] pictures = new string[2];
             for (int audio = 0; audio < 2; audio++)
@@ -152,6 +153,39 @@ public static class EffectsSmoke
             clocks[rate] = (double)Get(viz,"effectTime");
         }
         Check(Math.Abs(clocks[0]-clocks[1]) < 0.00001,"Frame-rate dependent clock");
+        Set(viz,"Mode",7);
+        Call(viz,"OpenPicker",1);
+        foreach(char c in "silk") Call(viz,"PickerKey",new ConsoleKeyInfo(c,ConsoleKey.S,false,false,false));
+        Check((int)Get(viz,"Mode")==25,"Filtered live preview");
+        Call(viz,"PickerKey",new ConsoleKeyInfo('x',ConsoleKey.X,false,false,false));
+        Call(viz,"DrawPicker");
+        Call(viz,"PickerKey",new ConsoleKeyInfo((char)13,ConsoleKey.Enter,false,false,false));
+        Check((int)Get(viz,"picker")==1,"Empty search accepted");
+        Call(viz,"PickerKey",new ConsoleKeyInfo((char)27,ConsoleKey.Escape,false,false,false));
+        Check((int)Get(viz,"Mode")==7,"Cancel preview");
+        Call(viz,"OpenPicker",2);
+        Call(viz,"PickerKey",new ConsoleKeyInfo((char)0,ConsoleKey.End,false,false,false));
+        Call(viz,"DrawPicker");
+        Call(viz,"PickerKey",new ConsoleKeyInfo((char)13,ConsoleKey.Enter,false,false,false));
+        Check((int)Get(viz,"picker")==0 && (int)Get(viz,"Theme")==themes.Length-1,"Accept palette");
+        using(var preview=new Bitmap(900,444))
+        using(var g=Graphics.FromImage(preview))
+        {
+            g.Clear(Color.FromArgb(18,21,37));
+            for(int i=0;i<6;i++)
+            {
+                Set(viz,"Mode",22+i); Call(viz,"SuggestedTheme"); Set(viz,"effectTime",1.2d);
+                for(int j=0;j<quiet.Length;j++) quiet[j]=-26;
+                Call(viz,"DrawEffect",32,0.1f);
+                int ox=i%3*300, oy=i/3*222;
+                g.DrawString(modes[22+i]+"   /   "+themes[(int)Get(viz,"Theme")],SystemFonts.CaptionFont,Brushes.White,ox+9,oy+6);
+                int[] fg=(int[])Get(screen,"Fg"), bg=(int[])Get(screen,"Bg");
+                for(int y=0;y<64;y++) for(int x=0;x<100;x++)
+                    using(var brush=new SolidBrush(Color.FromArgb((y%2==0?fg:bg)[y/2*100+x] | unchecked((int)0xff000000))))
+                        g.FillRectangle(brush,ox+3*x,oy+30+3*y,3,3);
+            }
+            preview.Save(Path.Combine(folder,"psychedelic.png"),ImageFormat.Png);
+        }
         // Contextual menus must show the active effect's controls and omit every other effect's.
         var options = (System.Collections.IList)Get(viz,"effectOptions");
         for (int mode = 0; mode < modes.Length; mode++)
@@ -250,7 +284,7 @@ public static class EffectsSmoke
             int eq = line.IndexOf('='); Check((bool)Call(copy,"Apply",line.Substring(0,eq),line.Substring(eq+1)),"Settings parse");
         }
         Check(settings == (string)Call(copy,"SettingsText"),"Settings round trip");
-        return "PASS: 22 modes, 25 palettes, " + frames + " frames at 4 sizes; all new scenes react to audio; frame-rate independent clock; contextual menus, parameter limits, independent settings and reset, legacy migration, settings round trip. Elapsed " + timer.Elapsed.TotalSeconds.ToString("0.0") + " s.";
+        return "PASS: 28 modes, 31 palettes, " + frames + " frames at 4 sizes; all new scenes react to audio; frame-rate independent clock; contextual menus, parameter limits, independent settings and reset, legacy migration, settings round trip. Elapsed " + timer.Elapsed.TotalSeconds.ToString("0.0") + " s.";
     }
 }
 '@

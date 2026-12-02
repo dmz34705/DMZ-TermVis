@@ -2,8 +2,8 @@
 
 A real-time audio visualizer that runs entirely in your terminal. It turns music into animated text using colored block characters, braille dots and scrolling code. It's a single standalone program with nothing to install.
 
-- **22 modes:** Kaleido, Tendrils, Cells, Terrain, Retro, Warp, Tunnel, Nebula, Radar, Reactor, Ocean, Reef, Jellyfish, Aurora, plus the original Bars, Mirror, Wave (oscilloscope), Waterfall (spectrogram), Rain (falling code), Code (scrolling source code lit up by the spectrum), Radial, and **Scope**, a true XY oscilloscope for [oscilloscope music](#oscilloscope-music-scope-mode)
-- **25 color themes:** Arcade, Starlight, Laser, Cosmic, Sonar, Plasma, Lagoon, Coral, Abyss, Borealis, plus Fire, Ocean, Neon, Matrix, Rainbow, Mono, Synthwave, Cyberpunk, Sunset, Amber, Ice, Toxic, Blood, Vapor, Phosphor
+- **28 modes:** Mandala, Marble, Eclipse, Silk, Prism, Rosette, Kaleido, Tendrils, Cells, Terrain, Retro, Warp, Tunnel, Nebula, Radar, Reactor, Ocean, Reef, Jellyfish, Aurora, plus the original Bars, Mirror, Wave (oscilloscope), Waterfall (spectrogram), Rain (falling code), Code (scrolling source code lit up by the spectrum), Radial, and **Scope**, a true XY oscilloscope for [oscilloscope music](#oscilloscope-music-scope-mode)
+- **31 color themes:** Lotus, Sorbet, Supernova, Orchid, Dichroic, Opal, Arcade, Starlight, Laser, Cosmic, Sonar, Plasma, Lagoon, Coral, Abyss, Borealis, plus Fire, Ocean, Neon, Matrix, Rainbow, Mono, Synthwave, Cyberpunk, Sunset, Amber, Ice, Toxic, Blood, Vapor, Phosphor
 - **4 glyph styles** for bars: Blocks, ASCII, Code, Dots
 - A **context-aware settings panel** with controls for the selected effect and automatically saved preferences
 - **Windows:** visualizes whatever your PC is playing (no setup needed), or the microphone
@@ -11,13 +11,13 @@ A real-time audio visualizer that runs entirely in your terminal. It turns music
 
 ## Download
 
-Get the archive for your system from the [Releases](../../releases) page:
+Download the archive for your system from [DMZ TermVis 1.4](https://github.com/dmz34705/DMZ-TermVis/releases/tag/v1.4).
 
 | System | File |
 |---|---|
-| Windows 10/11 (64-bit) | `DMZ-TermVis-1.3-windows-x64.zip` |
-| Mac with Apple Silicon (M1 and later) | `DMZ-TermVis-1.3-macos-arm64.tar.gz` |
-| Mac with Intel processor | `DMZ-TermVis-1.3-macos-intel-x64.tar.gz` |
+| Windows 10/11 (64-bit) | `DMZ-TermVis-1.4-windows-x64.zip` |
+| Mac with Apple Silicon (M1 and later) | `DMZ-TermVis-1.4-macos-arm64.tar.gz` |
+| Mac with Intel processor | `DMZ-TermVis-1.4-macos-intel-x64.tar.gz` |
 
 ### Windows
 
@@ -31,13 +31,13 @@ It looks best in **Windows Terminal**, the default on Windows 11. If Windows Sma
 
 TermVis isn't registered with Apple, so macOS needs a one-time setup before it will run it. Do these steps in **Terminal**, not by double-clicking files in Finder.
 
-1. **Extract the download.** Double-click the `.tar.gz` file in your Downloads folder. This creates a folder like `DMZ-TermVis-1.3-macos-arm64`.
+1. **Extract the download.** Double-click the `.tar.gz` file in your Downloads folder. This creates a folder like `DMZ-TermVis-1.4-macos-arm64`.
 
 2. **Open Terminal** (Applications → Utilities → Terminal, or press ⌘ Space and type *Terminal*).
 
 3. **Go to the folder.** Use `macos-intel-x64` instead if you downloaded the Intel version:
    ```sh
-   cd ~/Downloads/DMZ-TermVis-1.3-macos-arm64
+   cd ~/Downloads/DMZ-TermVis-1.4-macos-arm64
    ```
 
 4. **Run the one-time setup:**
@@ -55,7 +55,7 @@ TermVis isn't registered with Apple, so macOS needs a one-time setup before it w
 
 6. **Allow microphone access.** The first time, macOS asks whether Terminal may use the microphone. Click **Allow**. TermVis needs this to hear any audio, including system audio through BlackHole.
 
-Next time, open Terminal and run `cd ~/Downloads/DMZ-TermVis-1.3-macos-arm64` and then `./termvis`. You can move the folder anywhere you like and `cd` there instead.
+Next time, open Terminal and run `cd ~/Downloads/DMZ-TermVis-1.4-macos-arm64` and then `./termvis`. You can move the folder anywhere you like and `cd` there instead.
 
 #### macOS troubleshooting
 
@@ -98,6 +98,23 @@ macOS doesn't let apps listen to system audio directly. The free [BlackHole](htt
 
 To go back, set Output to your speakers and Input to your microphone.
 
+## Find effects and colors
+
+Press **F** for effects or **L** for palettes with color swatches. Type part of a name to filter, use Backspace to edit, and browse with Up/Down. Changes preview live. Press Enter to keep the selection or Esc to restore the original. From Tab settings, press Enter on Mode or Color theme to open the same picker. Home/End and Page Up/Down jump through both pickers and settings.
+
+## Psychedelic scenes
+
+These six scenes each remember motion speed, audio response, zoom and two appearance controls. Press **T** after choosing an effect to apply its suggested palette.
+
+| Mode number | Scene | Controls | Palette |
+|---|---|---|---|
+| 23 | Mandala | Petals, petal twist | Lotus |
+| 24 | Marble | Vein density, turbulence | Sorbet |
+| 25 | Eclipse | Spiral arms, spiral twist | Supernova |
+| 26 | Silk | Ribbons, ribbon sway | Orchid |
+| 27 | Prism | Facet density, refraction | Dichroic |
+| 28 | Rosette | Loops, weave twist | Opal |
+
 ## Scene effects
 
 Press **M / Shift+M** to browse all modes, or use **Tab → Mode**. Press **T** to try the suggested palette for a mode. Colors stay independent of modes, so **C / Shift+C** still lets you mix any effect with any palette.
@@ -117,7 +134,7 @@ Press **M / Shift+M** to browse all modes, or use **Tab → Mode**. Press **T** 
 
 The **Tab settings panel follows the selected mode**. Change its first row, **Mode**, with Left/Right and the controls update immediately. Unrelated settings are hidden: Scope shows beam controls, Rain shows rain controls, and Jellyfish shows jellyfish controls. The title names the current effect. Use Up/Down to select a setting and Left/Right to adjust it; changes appear immediately behind the panel.
 
-All fourteen scenes have their own **Motion speed** and **Audio response**, plus these controls:
+All twenty scenes have their own **Motion speed** and **Audio response**, plus these controls:
 
 | Effect | Appearance controls |
 |---|---|
@@ -177,7 +194,8 @@ Press **H** at any time to see these on screen, or **Tab** to open the settings 
 
 | Key | Action |
 |---|---|
-| **M** / **Shift+M** | Next / previous mode (all 22) |
+| **F** / **L** | Search and preview effects / palettes |
+| **M** / **Shift+M** | Next / previous mode (all 28) |
 | **1–8** | Jump to an original mode (Bars through Scope) |
 | **9 / 0 / - / =** | Kaleido / Tendrils / Cells / Terrain |
 | **Space** | Play / pause music |
@@ -227,13 +245,15 @@ All modes use the current color theme and gain/smoothing settings. Try Neon or V
 termvis [options]
   --mic                 Windows: visualize the microphone instead of system audio
   --system              Windows: visualize system audio (default)
-  --mode <name|1-22>    bars, mirror, wave, waterfall, rain, code, radial, scope,
+  --mode <name|1-28>    bars, mirror, wave, waterfall, rain, code, radial, scope,
                         retro, warp, tunnel, nebula, radar, reactor,
-                        ocean, reef, jellyfish, aurora, kaleido, tendrils, cells, terrain
+                        ocean, reef, jellyfish, aurora, kaleido, tendrils, cells, terrain,
+                        mandala, marble, eclipse, silk, prism, rosette
   --theme <name>        fire, ocean, neon, matrix, rainbow, mono, synthwave,
                         cyberpunk, sunset, amber, ice, toxic, blood, vapor, phosphor,
                         arcade, starlight, laser, cosmic, sonar, plasma,
-                        lagoon, coral, abyss, borealis
+                        lagoon, coral, abyss, borealis,
+                        lotus, sorbet, supernova, orchid, dichroic, opal
   --effectspeed <n>     set all scene speeds, 0.25..4 (legacy shortcut)
   --effectdetail <n>    set scene count multipliers, 0.5..2 (legacy shortcut)
   --jellyfish.count <n> jellyfish count, 1..20

@@ -644,15 +644,16 @@ namespace TermVis
     sealed class Viz
     {
         static readonly string[] ModeNames = { "Bars", "Mirror", "Wave", "Waterfall", "Rain", "Code", "Radial", "Scope",
-            "Retro", "Warp", "Tunnel", "Nebula", "Radar", "Reactor", "Ocean", "Reef", "Jellyfish", "Aurora", "Kaleido", "Tendrils", "Cells", "Terrain" };
+            "Retro", "Warp", "Tunnel", "Nebula", "Radar", "Reactor", "Ocean", "Reef", "Jellyfish", "Aurora", "Kaleido", "Tendrils", "Cells", "Terrain", "Mandala", "Marble", "Eclipse", "Silk", "Prism", "Rosette" };
         // T applies a suggested palette; changing modes keeps the user's chosen colors.
         static readonly string[] ModeThemes = { "Fire", "Ocean", "Phosphor", "Ice", "Matrix", "Cyberpunk", "Neon", "Phosphor",
-            "Arcade", "Starlight", "Laser", "Cosmic", "Sonar", "Plasma", "Lagoon", "Coral", "Abyss", "Borealis", "Neon", "Ocean", "Toxic", "Phosphor" };
+            "Arcade", "Starlight", "Laser", "Cosmic", "Sonar", "Plasma", "Lagoon", "Coral", "Abyss", "Borealis", "Neon", "Ocean", "Toxic", "Phosphor", "Lotus", "Sorbet", "Supernova", "Orchid", "Dichroic", "Opal" };
         static readonly string[] ThemeNames =
         {
             "Fire", "Ocean", "Neon", "Matrix", "Rainbow", "Mono",
             "Synthwave", "Cyberpunk", "Sunset", "Amber", "Ice", "Toxic", "Blood", "Vapor", "Phosphor",
             "Arcade", "Starlight", "Laser", "Cosmic", "Sonar", "Plasma", "Lagoon", "Coral", "Abyss", "Borealis",
+            "Lotus", "Sorbet", "Supernova", "Orchid", "Dichroic", "Opal",
         };
         static readonly int[][] ThemeStops =
         {
@@ -681,6 +682,12 @@ namespace TermVis
             new[] { 0x071C47, 0x216A98, 0xEF638A, 0xFFAB80, 0xFFF0BC },
             new[] { 0x020C26, 0x173975, 0x4A65DB, 0x5BE5DF, 0xD0FFF9 },
             new[] { 0x101636, 0x205B72, 0x28D79C, 0xA0F4BA, 0xDB9FFF },
+            new[] { 0x210937, 0x763AEC, 0xFF408A, 0xFFAB42, 0xFFF5B2 },
+            new[] { 0x321253, 0xFA698C, 0xFFB890, 0x69E8DA, 0xFFF5DB },
+            new[] { 0x130E42, 0x403AFF, 0xE32AFF, 0xFF752C, 0xFFF0B0 },
+            new[] { 0x240832, 0x8043FF, 0xFB56CB, 0xB3A0FF, 0xFFE4FA },
+            new[] { 0x171044, 0x006ADC, 0x10F3CD, 0xFF43BB, 0xFFE764 },
+            new[] { 0x171F50, 0x756FFF, 0x54F4DD, 0xFBAADD, 0xFFFCDD },
         };
         static readonly string[] GlyphNames = { "Blocks", "ASCII", "Code", "Dots" };
         static readonly string[] ColorByNames = { "Height", "Frequency", "Loudness" };
@@ -796,14 +803,6 @@ namespace TermVis
                 new Param("Suggested colors", () => ModeThemes[Mode] + " (T)", d => SuggestedTheme()),
                 new Param("Glyphs (bars)", () => GlyphNames[Glyphs], d => Glyphs = Wrap(Glyphs + d, GlyphNames.Length), () => Mode <= 1),
                 new Param("Color by", () => ColorByNames[ColorBy], d => ColorBy = Wrap(ColorBy + d, ColorByNames.Length), () => Mode <= 1 || Mode == 5),
-                new Param("Source", () => SourceName, d => ToggleSource()),
-                new Param("Gain", () => GainDb.ToString("+0;-0;0") + " dB", d => GainDb = ClampD(GainDb + 2 * d, -30, 30)),
-                new Param("Auto-gain", () => OnOff(AutoGain), d => AutoGain = !AutoGain, () => Mode != 7),
-                new Param("Dynamic range", () => RangeDb.ToString("0") + " dB", d => RangeDb = ClampD(RangeDb + 5 * d, 20, 90), () => Mode != 2 && Mode != 7),
-                new Param("Low cut", () => MinHz.ToString("0") + " Hz", d => MinHz = ClampD(Math.Round(MinHz * Math.Pow(1.25, d)), 20, 500), () => Mode != 2 && Mode != 7),
-                new Param("High cut", () => (MaxHz / 1000).ToString("0.0") + " kHz", d => MaxHz = ClampD(MaxHz * Math.Pow(1.15, d), 2000, 22000), () => Mode != 2 && Mode != 7),
-                new Param("Treble boost", () => Tilt.ToString("0.0") + " dB/oct", d => Tilt = ClampD(Tilt + 0.5 * d, 0, 6), () => Mode != 2 && Mode != 7),
-                new Param("Smoothing", () => Smooth.ToString("0.00") + " s", d => Smooth = (float)ClampD(Smooth * Math.Pow(1.25, d), 0.02, 1), () => Mode != 2 && Mode != 3 && Mode != 4 && Mode != 7),
                 new Param("Bar width", () => BarWidth.ToString(), d => BarWidth = Clamp(BarWidth + d, 1, 8), () => Mode <= 1 || Mode == 5),
                 new Param("Bar gaps", () => OnOff(Gap), d => Gap = !Gap, () => Mode <= 1 || Mode == 5),
                 new Param("Peak markers", () => OnOff(Peaks), d => Peaks = !Peaks, () => Mode <= 1),
@@ -816,6 +815,15 @@ namespace TermVis
                 new Param("Beam intensity", () => "x" + BeamIntensity.ToString("0.00"), d => BeamIntensity = (float)ClampD(BeamIntensity * Math.Pow(1.4, d), 0.05, 20), () => Mode == 7),
                 new Param("Scope smooth beam", () => OnOff(ScopeSmooth), d => ScopeSmooth = !ScopeSmooth, () => Mode == 7),
                 new Param("Scope graticule", () => OnOff(ScopeGrid), d => ScopeGrid = !ScopeGrid, () => Mode == 7),
+                new Param("Reset this effect", () => "apply", d => ResetEffect()),
+                new Param("Source", () => SourceName, d => ToggleSource()),
+                new Param("Gain", () => GainDb.ToString("+0;-0;0") + " dB", d => GainDb = ClampD(GainDb + 2 * d, -30, 30)),
+                new Param("Auto-gain", () => OnOff(AutoGain), d => AutoGain = !AutoGain, () => Mode != 7),
+                new Param("Dynamic range", () => RangeDb.ToString("0") + " dB", d => RangeDb = ClampD(RangeDb + 5 * d, 20, 90), () => Mode != 2 && Mode != 7),
+                new Param("Low cut", () => MinHz.ToString("0") + " Hz", d => MinHz = ClampD(Math.Round(MinHz * Math.Pow(1.25, d)), 20, 500), () => Mode != 2 && Mode != 7),
+                new Param("High cut", () => (MaxHz / 1000).ToString("0.0") + " kHz", d => MaxHz = ClampD(MaxHz * Math.Pow(1.15, d), 2000, 22000), () => Mode != 2 && Mode != 7),
+                new Param("Treble boost", () => Tilt.ToString("0.0") + " dB/oct", d => Tilt = ClampD(Tilt + 0.5 * d, 0, 6), () => Mode != 2 && Mode != 7),
+                new Param("Smoothing", () => Smooth.ToString("0.00") + " s", d => Smooth = (float)ClampD(Smooth * Math.Pow(1.25, d), 0.02, 1), () => Mode != 2 && Mode != 3 && Mode != 4 && Mode != 7),
                 new Param("Frame rate", () => Fps + " fps", d => Fps = FpsSteps[Clamp(Array.IndexOf(FpsSteps, Fps) + d, 0, FpsSteps.Length - 1)]),
                 new Param("Terminal colors", () => ColorModeNames[ColorMode], d => ColorMode = Wrap(ColorMode + d, ColorModeNames.Length)),
                 new Param("Status bar", () => OnOff(ShowStatus), d => ShowStatus = !ShowStatus),
@@ -826,12 +834,14 @@ namespace TermVis
                 EffectOption o = option;
                 scenePars.Add(new Param(o.Name, () => o.Display(), d => o.Set(o.Value + o.Step * d), () => Mode == o.Mode));
             }
-            scenePars.Add(new Param("Reset this effect", () => "< apply >", d => ResetEffect()));
+
             pars.InsertRange(3, scenePars);
         }
 
+        int panelMode = -1;
         List<Param> ActiveParams()
         {
+            if (panelMode != Mode) { selected = 0; panelMode = Mode; }
             var active = new List<Param>();
             foreach (Param p in pars) if (p.Visible == null || p.Visible()) active.Add(p);
             selected = Clamp(selected, 0, active.Count - 1);
@@ -896,6 +906,24 @@ namespace TermVis
             AddOption(19, "limbs", "Tendril count", 36, 8, 72, 4, true);
             AddOption(20, "cells", "Cell count", 7, 1, 8, 1, true);
             AddOption(21, "layers", "Terrain layers", 30, 5, 60, 5, true);
+            AddOption(22, "detail", "Petals", 8, 2, 16, 1);
+            AddOption(22, "flow", "Petal twist", 1, 0, 2, 0.1f);
+            AddOption(22, "zoom", "Zoom", 1, 0.5f, 2, 0.1f);
+            AddOption(23, "detail", "Vein density", 8, 2, 16, 1);
+            AddOption(23, "flow", "Turbulence", 1, 0, 2, 0.1f);
+            AddOption(23, "zoom", "Zoom", 1, 0.5f, 2, 0.1f);
+            AddOption(24, "detail", "Spiral arms", 5, 2, 16, 1);
+            AddOption(24, "flow", "Spiral twist", 1, 0, 2, 0.1f);
+            AddOption(24, "zoom", "Zoom", 1, 0.5f, 2, 0.1f);
+            AddOption(25, "detail", "Ribbons", 4, 2, 8, 1);
+            AddOption(25, "flow", "Ribbon sway", 1, 0, 2, 0.1f);
+            AddOption(25, "zoom", "Zoom", 1, 0.5f, 2, 0.1f);
+            AddOption(26, "detail", "Facet density", 4, 2, 16, 1);
+            AddOption(26, "flow", "Refraction", 1, 0, 2, 0.1f);
+            AddOption(26, "zoom", "Zoom", 1, 0.5f, 2, 0.1f);
+            AddOption(27, "detail", "Loops", 8, 2, 16, 1);
+            AddOption(27, "flow", "Weave twist", 1, 0, 2, 0.1f);
+            AddOption(27, "zoom", "Zoom", 1, 0.5f, 2, 0.1f);
         }
 
         void ResetEffect()
@@ -1087,7 +1115,7 @@ namespace TermVis
                     if (reopen) { reopen = false; CloseCapture(); OpenCapture(now); }
                     Pump(now, dt);
                     if (now - lastDevCheck > 2) { lastDevCheck = now; CheckDevice(now); }
-                    if (now - lastSave > 1) { lastSave = now; Save(); } // autosave, so closing the window keeps settings
+                    if (picker == 0 && now - lastSave > 1) { lastSave = now; Save(); } // autosave, so closing the window keeps settings
                     Analyze(dt);
                     Render(dt);
 
@@ -1100,8 +1128,166 @@ namespace TermVis
                 CloseCapture();
                 if (Platform.IsWindows) timeEndPeriod(1);
                 scr.Write("\u001b[0m\u001b[?25h\u001b[?1049l");
+                if (picker != 0) { Mode = originalMode; Theme = originalTheme; }
                 Save();
             }
+        }
+
+        // Half-block pixels are approximately square. Palette position and light
+        // intensity are independent so colored highlights stand out against deep shadows.
+        static double Sin(double a) { return Math.Sin(a); }
+        static double Ridge(double v, double width) { return 1 / (1 + v*v/(width*width)); }
+
+        void DrawPrism(int vh, float bass)
+        {
+            double t = effectTime, scale = 2 / SceneValue("zoom") / Math.Min(scr.W, vh*2);
+            double n = SceneValue("detail"), flow = SceneValue("flow");
+            double mid = Clamp01(Average(effectSmooth.V,10,30)*SceneValue("response"));
+            double high = Clamp01(Average(effectSmooth.V,40,24)*SceneValue("response"));
+            for (int col = 0; col < scr.W; col++)
+            {
+                int top = 0;
+                double x = (col + 0.5 - scr.W*0.5)*scale;
+                for (int row = 0; row < vh*2; row++)
+                {
+                    double y = (row + 0.5 - vh)*scale;
+                    double r = Math.Sqrt(x*x+y*y), a = Math.Atan2(y,x);
+                    double hue, light;
+                    switch (Mode)
+                    {
+                        case 22: // Nested petals with alternating handedness and pearl tips.
+                            double rings = Math.Log(1+6*r)*6 - bass*0.75;
+                            double petal = Math.Cos(n*a + Sin(rings*0.65+t)*flow);
+                            double lace = Sin(rings) + petal*(0.72+mid*0.26);
+                            light = Ridge(lace,0.20+high*0.09) + 0.46*Ridge(Sin(rings)*petal,0.09)
+                                  + Ridge(r,0.055);
+                            hue = rings*0.85+t+petal;
+                            break;
+                        case 23: // Advect two fields through one another into marbled veins.
+                            double u = x + flow*0.48*Sin(3*y+t+Sin(2*x-t));
+                            double v = y + flow*0.42*Sin(3*u-t+Sin(y+t));
+                            double ink = n*(v+0.48*Sin(3*u+t+mid)+0.22*Sin(4*v-u+t))+bass;
+                            hue = ink + 0.6*Sin(ink*2);
+                            light = 0.47+0.32*Sin(ink-1)+0.55*Ridge(Sin(ink*1.5),0.14+high*0.08);
+                            break;
+                        case 24: // Luminous accretion disk around a dark pupil.
+                            double edge = 0.25+bass*0.08;
+                            double curl = n*a + flow*13*Math.Log(0.08+r) - t*3;
+                            double strand = curl + (1+mid)*Sin(r*11-t+Sin(curl));
+                            light = 1.4*Ridge(r-edge,0.032) + (r<edge ? 0 :
+                                (0.16+Ridge(Sin(strand*0.5),0.32)+0.35*Ridge(Sin(strand*1.5),0.22+high*0.12))/(0.55+r*r));
+                            hue = r*5-t+Sin(curl);
+                            break;
+                        case 25: // Interwoven ribbons with specular edges.
+                            light = 0; hue = 0;
+                            for (int j=0;j<n;j++)
+                            {
+                                double phase = 2*Math.PI*j/n;
+                                double bend = x*2+t+phase;
+                                double center = flow*(0.44*Sin(bend)+0.17*Sin(x*4-t+phase+mid));
+                                double d = Math.Abs(y-center)/(0.035+(0.15+bass*0.11)*Math.Abs(Math.Cos(bend)));
+                                double shine = Ridge(d-1,0.18+high*0.1)+0.45*Ridge(d,0.85);
+                                if (shine>light) { light=shine; hue=phase+x-t*0.4; }
+                            }
+                            break;
+                        case 26: // Folding diamond facets with refracted concentric reflections.
+                            double q = n*(x+y)+t, s = n*(x-y)-t*0.7;
+                            double facet = Math.Abs(Sin(q))+Math.Abs(Sin(s));
+                            hue = facet*(3+mid)+r*3*flow-t-bass;
+                            light = 0.35+0.28*Sin(hue)+0.85*Ridge(Sin(q)*Sin(s),0.06+high*0.05);
+                            break;
+                        default: // Glowing spirograph filaments drifting through each other.
+                            double orbit = (r-0.58-bass*0.09)*6;
+                            double loop = n*a + flow*orbit;
+                            double left = orbit-(1.65+mid)*Sin(loop+t);
+                            double right = orbit-(1.65+mid)*Sin(n*a-flow*orbit-t);
+                            light = Ridge(left,0.16+high*0.1)+Ridge(right,0.16)+
+                                0.38*(Ridge(left+0.4,0.1)+Ridge(right-0.4,0.1));
+                            hue = orbit + t + Sin(loop);
+                            break;
+                    }
+                    int color = Pal((float)(0.54+0.29*Sin(hue)+0.16*Math.Min(1,light)));
+                    color = light < 1 ? Scale(color,Math.Max(0,light)) : Lerp(color,0xffffff,Math.Min(0.85,light-1));
+                    if (row%2==0) top=color;
+                    else scr.Set(col,row/2,'▀',top,color);
+                }
+            }
+        }
+
+        // Browse against a snapshot. Autosave waits until the preview is accepted or cancelled.
+        int picker, originalMode, originalTheme, cursor;
+        string query;
+        readonly List<int> matches = new List<int>();
+        string[] Choices { get { return picker == 1 ? ModeNames : ThemeNames; } }
+        int PageSize { get { return Math.Max(1,Math.Min(12,scr.H-6)); } }
+
+        void OpenPicker(int kind)
+        {
+            picker=kind; originalMode=Mode; originalTheme=Theme;
+            query=""; showHelp=false;
+            FilterChoices();
+        }
+
+        void FilterChoices()
+        {
+            matches.Clear();
+            for (int i=0;i<Choices.Length;i++)
+                if (Choices[i].IndexOf(query,StringComparison.OrdinalIgnoreCase)>=0)
+                    matches.Add(i);
+            cursor=Math.Max(0,matches.IndexOf(picker==1 ? Mode : Theme));
+        }
+
+        void PickerKey(ConsoleKeyInfo k)
+        {
+            switch(k.Key)
+            {
+                case ConsoleKey.Escape:
+                    Mode=originalMode; Theme=originalTheme; BuildPalette(); picker=0; return;
+                case ConsoleKey.Enter:
+                    if(matches.Count>0) { if(Mode!=originalMode) selected=0; picker=0; }
+                    return;
+                case ConsoleKey.UpArrow: cursor--; break;
+                case ConsoleKey.DownArrow: cursor++; break;
+                case ConsoleKey.PageUp: cursor=Math.Max(0,cursor-PageSize); break;
+                case ConsoleKey.PageDown: cursor=Math.Min(matches.Count-1,cursor+PageSize); break;
+                case ConsoleKey.Home: cursor=0; break;
+                case ConsoleKey.End: cursor=matches.Count-1; break;
+                case ConsoleKey.Backspace:
+                    if(query.Length>0) query=query.Substring(0,query.Length-1);
+                    FilterChoices(); break;
+                default:
+                    if(!char.IsLetterOrDigit(k.KeyChar) || query.Length>=16) return;
+                    query+=k.KeyChar; FilterChoices(); break;
+            }
+            if(matches.Count==0) return;
+            cursor=Wrap(cursor,matches.Count);
+            if(picker==1) Mode=matches[cursor];
+            else { Theme=matches[cursor]; BuildPalette(); }
+        }
+
+        void DrawPicker()
+        {
+            int w=Math.Min(34,scr.W), rows=PageSize, bg=0x121525, accent=0x89E9FA;
+            if(w<5) return;
+            DrawBox(0,0,w,rows+5,accent,bg);
+            Action<int,string,int,int> line=(y,label,fg,back) =>
+                scr.Text(1,y,label.PadRight(w-2).Substring(0,w-2),fg,back);
+            line(1,(picker==1?" Effects":" Palettes")+"   "+(matches.Count==0?0:cursor+1)+"/"+matches.Count+"   PgUp/PgDn",accent,bg);
+            line(2," / "+(query==""?"Type to filter":query+"_"),0xffffff,bg);
+            int start=Clamp(cursor-rows/2,0,Math.Max(0,matches.Count-rows));
+            for(int i=start;i<Math.Min(matches.Count,start+rows);i++)
+            {
+                int id=matches[i], y=3+i-start, back=i==cursor?0x344266:bg;
+                line(y,(i==cursor?"> ":"  ")+Choices[id],0xffffff,back);
+                if(picker==2 && w>=20)
+                {
+                    int[] stops=ThemeStops[id];
+                    for(int j=0;j<stops.Length;j++) scr.Set(w-2-stops.Length+j,y,'█',stops[j],back);
+                }
+                if(picker==1 && id>=22 && w>=22) scr.Text(w-7,y,"NEW",accent,back);
+            }
+            if(matches.Count==0) line(3," No match. Backspace to edit",accent,bg);
+            line(rows+3," Enter keep   Esc undo",accent,bg);
         }
 
         void HandleKeys()
@@ -1109,6 +1295,8 @@ namespace TermVis
             while (Console.KeyAvailable)
             {
                 var k = Console.ReadKey(true);
+                if (picker != 0) { PickerKey(k); continue; }
+                if (k.Key == ConsoleKey.F || k.Key == ConsoleKey.L) { OpenPicker(k.Key == ConsoleKey.F ? 1 : 2); continue; }
                 if (showSettings)
                 {
                     List<Param> active = ActiveParams();
@@ -1118,7 +1306,16 @@ namespace TermVis
                         case ConsoleKey.DownArrow: selected = Wrap(selected + 1, active.Count); continue;
                         case ConsoleKey.LeftArrow: active[selected].Adjust(-1); continue;
                         case ConsoleKey.RightArrow: active[selected].Adjust(1); continue;
-                        case ConsoleKey.Tab: case ConsoleKey.Escape: case ConsoleKey.Enter: showSettings = false; continue;
+                        case ConsoleKey.Home: selected = 0; continue;
+                        case ConsoleKey.End: selected = active.Count-1; continue;
+                        case ConsoleKey.PageUp: selected = Math.Max(0,selected-PageSize); continue;
+                        case ConsoleKey.PageDown: selected = Math.Min(active.Count-1,selected+PageSize); continue;
+                        case ConsoleKey.Enter:
+                            if (selected < 2) OpenPicker(selected+1);
+                            else if (selected == 2) SuggestedTheme();
+                            else showSettings = false;
+                            continue;
+                        case ConsoleKey.Tab: case ConsoleKey.Escape: showSettings = false; continue;
                     }
                 }
                 switch (k.Key)
@@ -1402,13 +1599,13 @@ namespace TermVis
                     case 5: DrawCode(vh, dt); break;
                     case 6: DrawRadial(vh, dt); break;
                     case 7: DrawScope(vh, dt); break;
-                    default: if (Mode < 18) DrawEffect(vh, dt); else DrawDream(vh, dt); break;
+                    default: if (Mode < 18 || Mode >= 22) DrawEffect(vh, dt); else DrawDream(vh, dt); break;
                 }
             }
             if (ShowStatus) DrawStatus(h - 1);
             if (mediaNotice > 0) scr.Text(0, Math.Max(0, h - (ShowStatus ? 2 : 1)), " " + media.Message + " ", 0xFFFFFF, 0x242438);
             if (showHelp) DrawHelp();
-            if (showSettings) DrawSettings();
+            if (picker != 0) DrawPicker(); else if (showSettings) DrawSettings();
             scr.Flush();
         }
 
@@ -1748,6 +1945,7 @@ namespace TermVis
             float response = SceneValue("response");
             float bass = Clamp01(Average(effectSmooth.V, 0, 10) * response), energy = Clamp01(Average(effectSmooth.V, 0, 64) * response);
             effectTime += dt * EffectSpeed * (0.35 + bass * 1.3);
+            if (Mode >= 22) { DrawPrism(vh, bass); return; }
             braille.Begin(scr.W, vh);
             switch (Mode)
             {
@@ -2240,8 +2438,8 @@ namespace TermVis
         {
             string gain = GainDb.ToString("+0;-0;0") + " dB" + (AutoGain ? " auto" : "");
             string src = SourceName + (srcError != null ? " (" + srcError + ")" : "");
-            string s = " DMZ TermVis | " + ModeNames[Mode] + " | " + ThemeNames[Theme] + " | " + GlyphNames[Glyphs] + " | " + src +
-                       " | Gain " + gain + " | Space play/pause  N next  P prev | Tab settings  H help";
+            string s = " F effects  L colors  Tab settings | " + ModeNames[Mode] + " | " + ThemeNames[Theme] + " | " + GlyphNames[Glyphs] + " | " + src +
+                       " | Gain " + gain + " | Space play/pause  N next  P prev | H help";
             if (s.Length < scr.W) s = s.PadRight(scr.W);
             scr.Text(0, y, s, 0xB4B4BE, 0x1E1E28);
         }
@@ -2266,13 +2464,13 @@ namespace TermVis
             {
                 "DMZ TermVis controls",
                 "",
-                "M / Shift+M  next / previous mode (22 modes)",
+                "M / Shift+M  next / previous mode (28 modes)",
                 "1-8          original modes: bars through scope",
                 "9/0/-/=      kaleido / tendrils / cells / terrain",
                 "Space        play / pause music",
                 "N / P        next / previous track",
                 "T            suggested colors for this mode",
-                "Tab          settings for the selected effect",
+                "F / L        search effects / palettes",
                 "C / Shift+C  next / previous color theme",
                 "K            glyph style: blocks, ascii, code, dots",
                 "V            color by: height, frequency, loudness",
@@ -2283,7 +2481,7 @@ namespace TermVis
                 "G            gaps between bars",
                 "Shift+P      peak markers",
                 "[ / ]        less / more smoothing",
-                "Tab or E     settings panel (all parameters)",
+                "Tab or E     settings for the current effect",
                 "B            status bar on/off",
                 "R            reset to defaults",
                 "H            close this help",
@@ -2311,8 +2509,8 @@ namespace TermVis
             int x0 = Math.Max(0, (scr.W - bw) / 2), y0 = Math.Max(0, (scr.H - bh) / 2);
             int border = Pal(0.8f), bg = 0x14141E;
             DrawBox(x0, y0, bw, bh, border, bg);
-            scr.Text(x0 + 2, y0 + 1, ModeNames[Mode] + " settings", border, bg);
-            string hint = "Up/Down select  Left/Right edit  Tab close";
+            scr.Text(x0 + 2, y0 + 1, ModeNames[Mode] + " settings   F effects  L colors", border, bg);
+            string hint = selected < 2 ? "Enter browse  Arrows edit  Tab close" : "Arrows edit  PgUp/Dn jump  Tab close";
             scr.Text(x0 + 2, y0 + bh - 2, hint.Length > bw - 4 ? hint.Substring(0, bw - 4) : hint, 0x8C8C96, bg);
             for (int r = 0; r < visible; r++)
             {
@@ -2356,19 +2554,21 @@ namespace TermVis
                 string a = args[i].TrimStart('-', '/').ToLowerInvariant();
                 if (a == "h" || a == "help" || a == "?")
                 {
-                    Console.WriteLine("DMZ TermVis 1.3 - terminal audio visualizer");
+                    Console.WriteLine("DMZ TermVis 1.4 - terminal audio visualizer");
                     Console.WriteLine();
                     Console.WriteLine("Usage: termvis [options]");
                     Console.WriteLine("  --mic                 Windows: visualize the microphone instead of system audio");
                     Console.WriteLine("  --system              Windows: visualize system audio (default)");
                     Console.WriteLine("                        (macOS always uses the default input device)");
-                    Console.WriteLine("  --mode <name|1-22>    bars, mirror, wave, waterfall, rain, code, radial, scope,");
+                    Console.WriteLine("  --mode <name|1-28>    bars, mirror, wave, waterfall, rain, code, radial, scope,");
                     Console.WriteLine("                        retro, warp, tunnel, nebula, radar, reactor,");
-                    Console.WriteLine("                        ocean, reef, jellyfish, aurora, kaleido, tendrils, cells, terrain");
+                    Console.WriteLine("                        ocean, reef, jellyfish, aurora, kaleido, tendrils, cells, terrain,");
+                    Console.WriteLine("                        mandala, marble, eclipse, silk, prism, rosette");
                     Console.WriteLine("  --theme <name>        fire, ocean, neon, matrix, rainbow, mono, synthwave,");
                     Console.WriteLine("                        cyberpunk, sunset, amber, ice, toxic, blood, vapor, phosphor");
                     Console.WriteLine("                        arcade, starlight, laser, cosmic, sonar, plasma,");
-                    Console.WriteLine("                        lagoon, coral, abyss, borealis");
+                    Console.WriteLine("                        lagoon, coral, abyss, borealis,");
+                    Console.WriteLine("                        lotus, sorbet, supernova, orchid, dichroic, opal");
                     Console.WriteLine("  --effectspeed <n>     set all scene speeds, 0.25..4 (legacy shortcut)");
                     Console.WriteLine("  --effectdetail <n>    set scene count multipliers, 0.5..2 (legacy shortcut)");
                     Console.WriteLine("  --jellyfish.count <n> jellyfish count, 1..20");
