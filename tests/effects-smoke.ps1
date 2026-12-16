@@ -48,7 +48,7 @@ public static class EffectsSmoke
         object viz = Activator.CreateInstance(assembly.GetType("TermVis.Viz"), true);
         object screen = Get(viz, "scr"), rings = Get(viz, "rings");
         string[] modes = (string[])Get(viz, "ModeNames"), themes = (string[])Get(viz, "ThemeNames");
-        Check(modes.Length == 32 && themes.Length == 35, "Mode / palette counts");
+        Check(modes.Length == 37 && themes.Length == 40, "Mode / palette counts");
         foreach (string theme in themes)
         {
             Check((bool)Call(viz, "Apply", "theme", theme), "Theme parse " + theme);
@@ -175,7 +175,7 @@ public static class EffectsSmoke
         Call(viz,"DrawPicker");
         Call(viz,"PickerKey",new ConsoleKeyInfo((char)13,ConsoleKey.Enter,false,false,false));
         Check((int)Get(viz,"picker")==0 && (int)Get(viz,"Theme")==themes.Length-1,"Accept palette");
-        for(int first=22; first<=28; first+=6)
+        foreach(int first in new[]{22,28,32})
         {
             int columns = first==22 ? 3 : 2, scale = first==22 ? 3 : 4;
             int tileHeight = 30+64*scale;
@@ -195,9 +195,30 @@ public static class EffectsSmoke
                         using(var brush=new SolidBrush(Color.FromArgb((y%2==0?fg:bg)[y/2*100+x] | unchecked((int)0xff000000))))
                             g.FillRectangle(brush,ox+scale*x,oy+30+scale*y,scale,scale);
                 }
-                preview.Save(Path.Combine(folder,first==22 ? "psychedelic.png" : "vista.png"),ImageFormat.Png);
+                preview.Save(Path.Combine(folder,first==22 ? "psychedelic.png" : first==28 ? "vista.png" : "journey.png"),ImageFormat.Png);
             }
         }
+        // Compare Journey to the actual individual scenes at a fixed time and palette.
+        Set(viz,"Mode",36); Call(viz,"SuggestedTheme");
+        for(int part=0;part<4;part++)
+        {
+            string[] framesAtPhase=new string[3];
+            for(int sample=0;sample<3;sample++)
+            {
+                Set(viz,"Mode",36);
+                Set(viz,"journeyPhase",part+sample*0.4375);
+                Set(viz,"effectTime",1.25d);
+                Call(viz,"DrawEffect",32,0f);
+                framesAtPhase[sample]=string.Join(",",(int[])Get(screen,"Fg"));
+            }
+            Set(viz,"Mode",32+part); Set(viz,"effectTime",1.25d);
+            Call(viz,"DrawEffect",32,0f);
+            Check(framesAtPhase[0]==string.Join(",",(int[])Get(screen,"Fg")),"Wrong Journey scene");
+            Check(framesAtPhase[0]==framesAtPhase[1] && framesAtPhase[1]!=framesAtPhase[2],"Journey transition timing");
+        }
+        Set(viz,"Mode",36); Set(viz,"journeyPhase",3.9995d);
+        Call(viz,"DrawEffect",32,0.024f);
+        Check(Math.Abs((double)Get(viz,"journeyPhase")-0.0005)<0.00001,"Journey loop");
         // Contextual menus must show the active effect's controls and omit every other effect's.
         var options = (System.Collections.IList)Get(viz,"effectOptions");
         for (int mode = 0; mode < modes.Length; mode++)
@@ -296,7 +317,7 @@ public static class EffectsSmoke
             int eq = line.IndexOf('='); Check((bool)Call(copy,"Apply",line.Substring(0,eq),line.Substring(eq+1)),"Settings parse");
         }
         Check(settings == (string)Call(copy,"SettingsText"),"Settings round trip");
-        return "PASS: 32 modes, 35 palettes, " + frames + " frames at 4 sizes; all new scenes react to audio; frame-rate independent clock; contextual menus, parameter limits, independent settings and reset, legacy migration, settings round trip. Elapsed " + timer.Elapsed.TotalSeconds.ToString("0.0") + " s.";
+        return "PASS: 37 modes, 40 palettes, " + frames + " frames at 4 sizes; all new scenes react to audio; frame-rate independent clock; contextual menus, parameter limits, independent settings and reset, legacy migration, settings round trip. Elapsed " + timer.Elapsed.TotalSeconds.ToString("0.0") + " s.";
     }
 }
 '@

@@ -2,8 +2,8 @@
 
 A real-time audio visualizer that runs entirely in your terminal. It turns music into animated text using colored block characters, braille dots and scrolling code. It's a single standalone program with nothing to install.
 
-- **32 modes:** Skyline, Saturn, Helix, Fireworks, Mandala, Marble, Eclipse, Silk, Prism, Rosette, Kaleido, Tendrils, Cells, Terrain, Retro, Warp, Tunnel, Nebula, Radar, Reactor, Ocean, Reef, Jellyfish, Aurora, plus the original Bars, Mirror, Wave (oscilloscope), Waterfall (spectrogram), Rain (falling code), Code (scrolling source code lit up by the spectrum), Radial, and **Scope**, a true XY oscilloscope for [oscilloscope music](#oscilloscope-music-scope-mode)
-- **35 color themes:** Afterhours, Solstice, Ion, Festival, Lotus, Sorbet, Supernova, Orchid, Dichroic, Opal, Arcade, Starlight, Laser, Cosmic, Sonar, Plasma, Lagoon, Coral, Abyss, Borealis, plus Fire, Ocean, Neon, Matrix, Rainbow, Mono, Synthwave, Cyberpunk, Sunset, Amber, Ice, Toxic, Blood, Vapor, Phosphor
+- **37 modes:** Morpho, Mercury, Cathedral, Infinity, Journey, Skyline, Saturn, Helix, Fireworks, Mandala, Marble, Eclipse, Silk, Prism, Rosette, Kaleido, Tendrils, Cells, Terrain, Retro, Warp, Tunnel, Nebula, Radar, Reactor, Ocean, Reef, Jellyfish, Aurora, plus the original Bars, Mirror, Wave (oscilloscope), Waterfall (spectrogram), Rain (falling code), Code (scrolling source code lit up by the spectrum), Radial, and **Scope**, a true XY oscilloscope for [oscilloscope music](#oscilloscope-music-scope-mode)
+- **40 color themes:** Papillon, Quicksilver, Mosaic, Ultraviolet, Lucid, Afterhours, Solstice, Ion, Festival, Lotus, Sorbet, Supernova, Orchid, Dichroic, Opal, Arcade, Starlight, Laser, Cosmic, Sonar, Plasma, Lagoon, Coral, Abyss, Borealis, plus Fire, Ocean, Neon, Matrix, Rainbow, Mono, Synthwave, Cyberpunk, Sunset, Amber, Ice, Toxic, Blood, Vapor, Phosphor
 - **4 glyph styles** for bars: Blocks, ASCII, Code, Dots
 - A **context-aware settings panel** with controls for the selected effect and automatically saved preferences
 - **Windows:** visualizes whatever your PC is playing (no setup needed), or the microphone
@@ -11,13 +11,13 @@ A real-time audio visualizer that runs entirely in your terminal. It turns music
 
 ## Download
 
-Find published builds on the [DMZ TermVis releases page](https://github.com/dmz34705/DMZ-TermVis/releases). The new scenes require version 1.5 or later.
+Find published builds on the [DMZ TermVis releases page](https://github.com/dmz34705/DMZ-TermVis/releases). The new scenes require version 1.6 or later.
 
 | System | File |
 |---|---|
-| Windows 10/11 (64-bit) | `DMZ-TermVis-1.5-windows-x64.zip` |
-| Mac with Apple Silicon (M1 and later) | `DMZ-TermVis-1.5-macos-arm64.tar.gz` |
-| Mac with Intel processor | `DMZ-TermVis-1.5-macos-intel-x64.tar.gz` |
+| Windows 10/11 (64-bit) | `DMZ-TermVis-1.6-windows-x64.zip` |
+| Mac with Apple Silicon (M1 and later) | `DMZ-TermVis-1.6-macos-arm64.tar.gz` |
+| Mac with Intel processor | `DMZ-TermVis-1.6-macos-intel-x64.tar.gz` |
 
 ### Windows
 
@@ -31,13 +31,13 @@ It looks best in **Windows Terminal**, the default on Windows 11. If Windows Sma
 
 TermVis isn't registered with Apple, so macOS needs a one-time setup before it will run it. Do these steps in **Terminal**, not by double-clicking files in Finder.
 
-1. **Extract the download.** Double-click the `.tar.gz` file in your Downloads folder. This creates a folder like `DMZ-TermVis-1.5-macos-arm64`.
+1. **Extract the download.** Double-click the `.tar.gz` file in your Downloads folder. This creates a folder like `DMZ-TermVis-1.6-macos-arm64`.
 
 2. **Open Terminal** (Applications → Utilities → Terminal, or press ⌘ Space and type *Terminal*).
 
 3. **Go to the folder.** Use `macos-intel-x64` instead if you downloaded the Intel version:
    ```sh
-   cd ~/Downloads/DMZ-TermVis-1.5-macos-arm64
+   cd ~/Downloads/DMZ-TermVis-1.6-macos-arm64
    ```
 
 4. **Run the one-time setup:**
@@ -55,7 +55,7 @@ TermVis isn't registered with Apple, so macOS needs a one-time setup before it w
 
 6. **Allow microphone access.** The first time, macOS asks whether Terminal may use the microphone. Click **Allow**. TermVis needs this to hear any audio, including system audio through BlackHole.
 
-Next time, open Terminal and run `cd ~/Downloads/DMZ-TermVis-1.5-macos-arm64` and then `./termvis`. You can move the folder anywhere you like and `cd` there instead.
+Next time, open Terminal and run `cd ~/Downloads/DMZ-TermVis-1.6-macos-arm64` and then `./termvis`. You can move the folder anywhere you like and `cd` there instead.
 
 #### macOS troubleshooting
 
@@ -102,7 +102,23 @@ To go back, set Output to your speakers and Input to your microphone.
 
 Press **F** for effects or **L** for palettes with color swatches. Type part of a name to filter, use Backspace to edit, and browse with Up/Down. Changes preview live. Press Enter to keep the selection or Esc to restore the original. From Tab settings, press Enter on Mode or Color theme to open the same picker. Home/End and Page Up/Down jump through both pickers and settings.
 
-## New in 1.5
+## Journey and the new scenes in 1.6
+
+Press **F**, type **Journey**, press **Enter**, then **T** to pair it with Lucid. The four scenes flow into each other, keeping your selected colors across every transition. To stay with one scene, search for it by name.
+
+| # | Scene | What to watch | Suggested palette |
+|---|---|---|---|
+| 33 | Morpho | Bass spreads the butterfly’s wings while treble brings out glowing spots along the veins. | Papillon |
+| 34 | Mercury | Drops respond to different frequency bands, merging and separating under shifting reflections. | Quicksilver |
+| 35 | Cathedral | A rotating stained-glass window folds the spectrum into rings of light. | Mosaic |
+| 36 | Infinity | Five luminous paths spiral into the distance. Reverse the twist to change direction. | Ultraviolet |
+| 37 | Journey | Morpho → Mercury → Cathedral → Infinity, with a crossfade over the last quarter of each interval. | Lucid |
+
+Use **Tab** to adjust speed, audio response, zoom and glow. Journey cycles every 24 seconds per scene by default. Adjust **Seconds per scene** from 6 to 90 independently of the music. Journey uses the vein count, drop count, facet count and twist you set in the individual scenes.
+
+For a slower session, try `termvis.exe --mode journey --theme lucid --journey.speed 0.5 --journey.glow 0.75 --journey.seconds 48`. On macOS use `./termvis` in place of `termvis.exe`.
+
+## Scenes added in 1.5
 
 Press **F**, type a scene name and press **Enter**. Press **T** to try its matching palette or **L** to pick your own. **Tab** opens each scene’s controls, including motion speed and audio response.
 
@@ -147,7 +163,7 @@ Press **M / Shift+M** to browse all modes, or use **Tab → Mode**. Press **T** 
 
 The **Tab settings panel follows the selected mode**. Change its first row, **Mode**, with Left/Right and the controls update immediately. Unrelated settings are hidden: Scope shows beam controls, Rain shows rain controls, and Jellyfish shows jellyfish controls. The title names the current effect. Use Up/Down to select a setting and Left/Right to adjust it; changes appear immediately behind the panel.
 
-All twenty-four scenes have their own **Motion speed** and **Audio response**, plus these controls:
+All twenty-nine scenes have their own **Motion speed** and **Audio response**, plus these controls:
 
 | Effect | Appearance controls |
 |---|---|
@@ -208,7 +224,7 @@ Press **H** at any time to see these on screen, or **Tab** to open the settings 
 | Key | Action |
 |---|---|
 | **F** / **L** | Search and preview effects / palettes |
-| **M** / **Shift+M** | Next / previous mode (all 32) |
+| **M** / **Shift+M** | Next / previous mode (all 37) |
 | **1–8** | Jump to an original mode (Bars through Scope) |
 | **9 / 0 / - / =** | Kaleido / Tendrils / Cells / Terrain |
 | **Space** | Play / pause music |
@@ -258,17 +274,19 @@ All modes use the current color theme and gain/smoothing settings. Try Neon or V
 termvis [options]
   --mic                 Windows: visualize the microphone instead of system audio
   --system              Windows: visualize system audio (default)
-  --mode <name|1-32>    bars, mirror, wave, waterfall, rain, code, radial, scope,
+  --mode <name|1-37>    bars, mirror, wave, waterfall, rain, code, radial, scope,
                         retro, warp, tunnel, nebula, radar, reactor,
                         ocean, reef, jellyfish, aurora, kaleido, tendrils, cells, terrain,
                         mandala, marble, eclipse, silk, prism, rosette,
-                        skyline, saturn, helix, fireworks
+                        skyline, saturn, helix, fireworks,
+                        morpho, mercury, cathedral, infinity, journey
   --theme <name>        fire, ocean, neon, matrix, rainbow, mono, synthwave,
                         cyberpunk, sunset, amber, ice, toxic, blood, vapor, phosphor,
                         arcade, starlight, laser, cosmic, sonar, plasma,
                         lagoon, coral, abyss, borealis,
                         lotus, sorbet, supernova, orchid, dichroic, opal,
-                        afterhours, solstice, ion, festival
+                        afterhours, solstice, ion, festival,
+                        papillon, quicksilver, mosaic, ultraviolet, lucid
   --effectspeed <n>     set all scene speeds, 0.25..4 (legacy shortcut)
   --effectdetail <n>    set scene count multipliers, 0.5..2 (legacy shortcut)
   --jellyfish.count <n> jellyfish count, 1..20

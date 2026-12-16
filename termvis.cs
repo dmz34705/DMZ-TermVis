@@ -644,16 +644,16 @@ namespace TermVis
     sealed class Viz
     {
         static readonly string[] ModeNames = { "Bars", "Mirror", "Wave", "Waterfall", "Rain", "Code", "Radial", "Scope",
-            "Retro", "Warp", "Tunnel", "Nebula", "Radar", "Reactor", "Ocean", "Reef", "Jellyfish", "Aurora", "Kaleido", "Tendrils", "Cells", "Terrain", "Mandala", "Marble", "Eclipse", "Silk", "Prism", "Rosette", "Skyline", "Saturn", "Helix", "Fireworks" };
+            "Retro", "Warp", "Tunnel", "Nebula", "Radar", "Reactor", "Ocean", "Reef", "Jellyfish", "Aurora", "Kaleido", "Tendrils", "Cells", "Terrain", "Mandala", "Marble", "Eclipse", "Silk", "Prism", "Rosette", "Skyline", "Saturn", "Helix", "Fireworks", "Morpho", "Mercury", "Cathedral", "Infinity", "Journey" };
         // T applies a suggested palette; changing modes keeps the user's chosen colors.
         static readonly string[] ModeThemes = { "Fire", "Ocean", "Phosphor", "Ice", "Matrix", "Cyberpunk", "Neon", "Phosphor",
-            "Arcade", "Starlight", "Laser", "Cosmic", "Sonar", "Plasma", "Lagoon", "Coral", "Abyss", "Borealis", "Neon", "Ocean", "Toxic", "Phosphor", "Lotus", "Sorbet", "Supernova", "Orchid", "Dichroic", "Opal", "Afterhours", "Solstice", "Ion", "Festival" };
+            "Arcade", "Starlight", "Laser", "Cosmic", "Sonar", "Plasma", "Lagoon", "Coral", "Abyss", "Borealis", "Neon", "Ocean", "Toxic", "Phosphor", "Lotus", "Sorbet", "Supernova", "Orchid", "Dichroic", "Opal", "Afterhours", "Solstice", "Ion", "Festival", "Papillon", "Quicksilver", "Mosaic", "Ultraviolet", "Lucid" };
         static readonly string[] ThemeNames =
         {
             "Fire", "Ocean", "Neon", "Matrix", "Rainbow", "Mono",
             "Synthwave", "Cyberpunk", "Sunset", "Amber", "Ice", "Toxic", "Blood", "Vapor", "Phosphor",
             "Arcade", "Starlight", "Laser", "Cosmic", "Sonar", "Plasma", "Lagoon", "Coral", "Abyss", "Borealis",
-            "Lotus", "Sorbet", "Supernova", "Orchid", "Dichroic", "Opal", "Afterhours", "Solstice", "Ion", "Festival",
+            "Lotus", "Sorbet", "Supernova", "Orchid", "Dichroic", "Opal", "Afterhours", "Solstice", "Ion", "Festival", "Papillon", "Quicksilver", "Mosaic", "Ultraviolet", "Lucid",
         };
         static readonly int[][] ThemeStops =
         {
@@ -692,6 +692,11 @@ namespace TermVis
             new[] { 0x060F28, 0x20406B, 0x539EAE, 0xFC9967, 0xFFDA91, 0xFFF9EB },
             new[] { 0x080924, 0x5030DC, 0xFF3CA4, 0x0CBAD9, 0x51FFEF, 0xF5FFFF },
             new[] { 0x100826, 0x6051FF, 0x23FADC, 0xFF327E, 0xFFBE31, 0xFFFFDA },
+            new[] { 0x060825, 0x462287, 0xAA40EF, 0x146CFF, 0x00F4DD, 0xFFCC75, 0xFFF6ED },
+            new[] { 0x090C23, 0x303698, 0xDD59ED, 0xFF9C86, 0x63EDFF, 0xE6FFFF },
+            new[] { 0x10092F, 0x3920A2, 0x007ADD, 0x11E8BD, 0xF02A82, 0xFFAD32, 0xFFF8B8 },
+            new[] { 0x0A0325, 0x2822B9, 0xBA22FF, 0xFF4680, 0xFFB766, 0xFFFCDE },
+            new[] { 0x090725, 0x3922A7, 0x138CFF, 0x1DF5DE, 0x9C52FA, 0xFF5088, 0xFFD277, 0xFFFCE4 },
         };
         static readonly string[] GlyphNames = { "Blocks", "ASCII", "Code", "Dots" };
         static readonly string[] ColorByNames = { "Height", "Frequency", "Loudness" };
@@ -940,6 +945,16 @@ namespace TermVis
             AddOption(31, "bursts", "Burst count", 5, 1, 12, 1);
             AddOption(31, "sparks", "Sparks per burst", 64, 12, 144, 4);
             AddOption(31, "trails", "Spark trails", 1, 0.25f, 2, 0.25f);
+            for (int i=32; i<=36; i++)
+            {
+                AddOption(i, "zoom", "Zoom", 1, 0.5f, 2, 0.1f);
+                AddOption(i, "glow", "Glow", 1, 0.25f, 1.5f, 0.05f);
+            }
+            AddOption(32, "veins", "Wing veins", 12, 5, 24, 1);
+            AddOption(33, "drops", "Liquid drops", 9, 3, 16, 1);
+            AddOption(34, "facets", "Window facets", 10, 4, 18, 1);
+            AddOption(35, "twist", "Tunnel twist", 1, -2, 2, 0.1f);
+            AddOption(36, "seconds", "Seconds per scene", 24, 6, 90, 2);
         }
 
         void ResetEffect()
@@ -1230,6 +1245,138 @@ namespace TermVis
             }
         }
 
+        // Journey keeps a separate wall clock so a loud track never cuts a scene short.
+        double journeyPhase;
+        readonly double[] dropX = new double[16], dropY = new double[16], dropMass = new double[16];
+
+        void DrawJourney(int vh, float dt, double bass, double response)
+        {
+            int w = scr.W, h = vh*2;
+            double t = effectTime*0.63;
+            double mid = Math.Min(1,Average(effectSmooth.V,10,30)*response);
+            double high = Math.Min(1,Average(effectSmooth.V,40,24)*response);
+            int scene = Mode;
+            double fade = 0;
+            if (Mode==36)
+            {
+                journeyPhase = (journeyPhase+dt/SceneValue("seconds"))%4;
+                scene = 32+(int)journeyPhase;
+                fade = Math.Max(0,Frac(journeyPhase)*4-3);
+                fade = fade*fade*(3-2*fade);
+            }
+            int next = scene==35 ? 32 : scene+1;
+            double scale = 2.0/(Math.Min(w,h)*SceneValue("zoom"));
+            double glow = SceneValue("glow");
+            int drops = (int)modeOptions[33]["drops"].Value;
+            if (scene==33 || (next==33 && fade>0))
+                for (int j=0; j<drops; j++)
+                {
+                    double a = j*2.4+t*(0.45+0.55*Seed(j+31));
+                    dropX[j] = 1.4*Sin(a)*Math.Cos(t*0.25+j);
+                    dropY[j] = 0.72*Sin(a*1.56+j);
+                    double size = 0.13+0.14*Seed(j+4)+0.075*Band(j/(float)drops);
+                    dropMass[j] = size*size;
+                }
+            for (int pass=0; pass<(fade>0 ? 2 : 1); pass++)
+            {
+                int effect = pass==0 ? scene : next;
+                double detail = effect==32 ? modeOptions[32]["veins"].Value :
+                    effect==34 ? modeOptions[34]["facets"].Value : modeOptions[35]["twist"].Value;
+                for (int col=0; col<w; col++)
+                {
+                    double x = (col+0.5-w*0.5)*scale;
+                    int top = 0;
+                    for (int row=0; row<h; row++)
+                    {
+                        double y = (row+0.5-vh)*scale, hue, light;
+                        if (effect==33)
+                        {
+                            // Inverse-square field and its analytic gradient give each
+                            // merging drop a continuous surface normal for reflections.
+                            double field=0, gx=0, gy=0;
+                            for (int j=0; j<drops; j++)
+                            {
+                                double dx=x-dropX[j], dy=y-dropY[j];
+                                double inv=1/(0.008+dx*dx+dy*dy), mass=dropMass[j]*inv;
+                                field+=mass; gx+=dx*mass*inv; gy+=dy*mass*inv;
+                            }
+                            double rim=Ridge(field-1,0.085);
+                            double nz=1/Math.Sqrt(1+gx*gx+gy*gy);
+                            double nx=gx*nz, ny=gy*nz;
+                            double reflection=ny+0.36*Sin(4*nx+t)+0.24*Sin(6*nz+t*0.65+mid);
+                            double gloss=Ridge(reflection+0.45,0.088)+0.6*Ridge(reflection-0.63,0.045);
+                            hue=0.49+0.32*Sin(4*reflection+t*0.6)+0.15*nx;
+                            light=0.1+0.78*rim+ClampD((field-0.81)*4,0,1)*
+                                (0.36+0.18*Sin(9*reflection)+gloss*(1+high*0.28));
+                        }
+                        else
+                        {
+                            double r=Math.Sqrt(x*x+y*y);
+                            if (effect==32)
+                            {
+                                // Mirror two scalloped wings about the body.
+                                double u=Math.Abs(x)/(1.44+0.1*Sin(t)+bass*0.08);
+                                double v=y+0.09*Sin(t*1.3)+0.08*u;
+                                double a=Math.Atan2(v,u), radius=Math.Sqrt(u*u+v*v);
+                                double edge=0.26+0.83*Ridge(a+0.59,0.49)+0.57*Ridge(a-0.74,0.39)
+                                    +0.046*Sin(detail*a+t)+0.055*mid-0.16*Ridge(a,0.14);
+                                double d=radius/Math.Max(0.12,edge);
+                                double vein=detail*a+1.6*Sin(d*3-t)+d*mid;
+                                double band=d*13-t*1.7+0.85*Sin(vein);
+                                double spots=Ridge(d-0.77,0.058)*Ridge(Sin(vein*0.5),0.34);
+                                double wing=0.37+0.23*Sin(band)+0.46*Ridge(Sin(vein),0.19)
+                                    +spots*(1.2+high*0.4)+0.7*Ridge(d-0.95,0.026);
+                                hue=0.51+0.21*Sin(band*0.45+a-t*0.4)+0.12*Sin(vein)+0.18*spots;
+                                light=wing*ClampD((1.03-d)*16,0,1)+0.26*Ridge(d-1,0.13)
+                                    +Ridge(u,0.028)*Ridge(v,0.28)+0.07*Ridge(r,1);
+                                if (v<0) light+=0.64*Ridge(u-0.96*v*v,0.012)*Ridge(v+0.24,0.16);
+                            }
+                            else if (effect==34)
+                            {
+                                // Fold a polar wedge into successively smaller stained glass panes.
+                                double a=Math.Atan2(y,x)+t*0.095;
+                                double wedge=2*Math.PI/detail;
+                                double fold=(Frac(a/wedge+0.5)-0.5)*wedge;
+                                double u=r*Math.Cos(fold), v=r*Math.Abs(Sin(fold));
+                                double arch=Sin(u*8-t*0.6)+0.32*Sin(v*13+mid);
+                                double q=4.4*u+0.36*Sin(t+v*5)+bass*0.18;
+                                double s=7*v+0.42*Sin(q+t*0.65);
+                                double pane=Sin(q+s)*Sin(q-s);
+                                double lead=Ridge(pane,0.095);
+                                double jewel=Ridge(arch,0.17)*Ridge(Sin(s),0.4);
+                                hue=0.51+0.25*Sin(3*q+2*s+t)+0.18*Sin(arch*3+s);
+                                light=(0.65+0.26*Sin(arch*4-t)+0.18*Sin(q*4))*(1-0.92*lead)
+                                    +0.6*Ridge(Sin(fold*detail*0.5),0.085)+jewel*(1+high*0.4)+Ridge(r,0.085);
+                            }
+                            else
+                            {
+                                // Logarithmic depth keeps the portal continuous as it travels.
+                                double a=Math.Atan2(y,x);
+                                double depth=-Math.Log(r+0.036);
+                                double twist=a+detail*(depth*0.78+0.18*Sin(depth*3+t))+t*0.24;
+                                double z=depth*8+t*2.4+0.68*Sin(5*twist+t)+bass*0.36;
+                                double wave=Sin(5*twist+0.7*Sin(z+mid));
+                                double rail=Ridge(wave,0.16), arc=Ridge(Sin(z*0.5),0.18);
+                                hue=0.48+0.25*Sin(z*0.5+t)+0.18*Sin(5*twist)+0.085*arc;
+                                light=(0.14+0.23*Sin(z)+rail*0.72+arc*(0.84+0.36*high)
+                                    +0.37*Ridge(Sin(z-0.6),0.10))*Math.Min(1,r*9);
+                            }
+                        }
+                        light=Math.Max(0,light*glow);
+                        int c=Pal((float)hue);
+                        c=light<1 ? Scale(c,light) : Lerp(c,0xFFF8F2,Math.Min(0.86,light-1));
+                        if (pass==1)
+                        {
+                            int index=(row/2)*w+col;
+                            c=Lerp((row%2==0 ? scr.Fg : scr.Bg)[index],c,fade);
+                        }
+                        if (row%2==0) top=c;
+                        else scr.Set(col,row/2,'▀',top,c);
+                    }
+                }
+            }
+        }
+
         // Scene pixels are square half-cells. Keep one reusable surface so reflections
         // and overlapping trails can sample the image before packing terminal rows.
         int[] vista = new int[0];
@@ -1515,7 +1662,7 @@ namespace TermVis
                     int[] stops=ThemeStops[id];
                     for(int j=0;j<stops.Length;j++) scr.Set(w-2-stops.Length+j,y,'█',stops[j],back);
                 }
-                if(picker==1 && id>=22 && w>=22) scr.Text(w-7,y,"NEW",accent,back);
+                if(picker==1 && id>=32 && w>=22) scr.Text(w-7,y,"NEW",accent,back);
             }
             if(matches.Count==0) line(3," No match. Backspace to edit",accent,bg);
             line(rows+3," Enter keep   Esc undo",accent,bg);
@@ -2172,10 +2319,12 @@ namespace TermVis
         void DrawEffect(int vh, float dt)
         {
             Bands(64);
-            effectSmooth.Apply(raw, 64, dt, 0.025f, Smooth);
+            if (Mode>=32) effectSmooth.Apply(raw,64,dt,0.12f,Math.Max(0.25f,Smooth));
+            else effectSmooth.Apply(raw, 64, dt, 0.025f, Smooth);
             float response = SceneValue("response");
             float bass = Clamp01(Average(effectSmooth.V, 0, 10) * response), energy = Clamp01(Average(effectSmooth.V, 0, 64) * response);
             effectTime += dt * EffectSpeed * (0.35 + bass * 1.3);
+            if (Mode >= 32) { DrawJourney(vh,dt,bass,response); return; }
             if (Mode >= 28) { DrawVista(vh, bass); return; }
             if (Mode >= 22) { DrawPrism(vh, bass); return; }
             braille.Begin(scr.W, vh);
@@ -2696,7 +2845,7 @@ namespace TermVis
             {
                 "DMZ TermVis controls",
                 "",
-                "M / Shift+M  next / previous mode (32 modes)",
+                "M / Shift+M  next / previous mode (37 modes)",
                 "1-8          original modes: bars through scope",
                 "9/0/-/=      kaleido / tendrils / cells / terrain",
                 "Space        play / pause music",
@@ -2786,23 +2935,25 @@ namespace TermVis
                 string a = args[i].TrimStart('-', '/').ToLowerInvariant();
                 if (a == "h" || a == "help" || a == "?")
                 {
-                    Console.WriteLine("DMZ TermVis 1.5 - terminal audio visualizer");
+                    Console.WriteLine("DMZ TermVis 1.6 - terminal audio visualizer");
                     Console.WriteLine();
                     Console.WriteLine("Usage: termvis [options]");
                     Console.WriteLine("  --mic                 Windows: visualize the microphone instead of system audio");
                     Console.WriteLine("  --system              Windows: visualize system audio (default)");
                     Console.WriteLine("                        (macOS always uses the default input device)");
-                    Console.WriteLine("  --mode <name|1-32>    bars, mirror, wave, waterfall, rain, code, radial, scope,");
+                    Console.WriteLine("  --mode <name|1-37>    bars, mirror, wave, waterfall, rain, code, radial, scope,");
                     Console.WriteLine("                        retro, warp, tunnel, nebula, radar, reactor,");
                     Console.WriteLine("                        ocean, reef, jellyfish, aurora, kaleido, tendrils, cells, terrain,");
                     Console.WriteLine("                        mandala, marble, eclipse, silk, prism, rosette,");
-                    Console.WriteLine("                        skyline, saturn, helix, fireworks");
+                    Console.WriteLine("                        skyline, saturn, helix, fireworks,");
+                    Console.WriteLine("                        morpho, mercury, cathedral, infinity, journey");
                     Console.WriteLine("  --theme <name>        fire, ocean, neon, matrix, rainbow, mono, synthwave,");
                     Console.WriteLine("                        cyberpunk, sunset, amber, ice, toxic, blood, vapor, phosphor,");
                     Console.WriteLine("                        arcade, starlight, laser, cosmic, sonar, plasma,");
                     Console.WriteLine("                        lagoon, coral, abyss, borealis,");
                     Console.WriteLine("                        lotus, sorbet, supernova, orchid, dichroic, opal,");
-                    Console.WriteLine("                        afterhours, solstice, ion, festival");
+                    Console.WriteLine("                        afterhours, solstice, ion, festival,");
+                    Console.WriteLine("                        papillon, quicksilver, mosaic, ultraviolet, lucid");
                     Console.WriteLine("  --effectspeed <n>     set all scene speeds, 0.25..4 (legacy shortcut)");
                     Console.WriteLine("  --effectdetail <n>    set scene count multipliers, 0.5..2 (legacy shortcut)");
                     Console.WriteLine("  --jellyfish.count <n> jellyfish count, 1..20");
