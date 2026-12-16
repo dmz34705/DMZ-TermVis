@@ -644,16 +644,16 @@ namespace TermVis
     sealed class Viz
     {
         static readonly string[] ModeNames = { "Bars", "Mirror", "Wave", "Waterfall", "Rain", "Code", "Radial", "Scope",
-            "Retro", "Warp", "Tunnel", "Nebula", "Radar", "Reactor", "Ocean", "Reef", "Jellyfish", "Aurora", "Kaleido", "Tendrils", "Cells", "Terrain", "Mandala", "Marble", "Eclipse", "Silk", "Prism", "Rosette" };
+            "Retro", "Warp", "Tunnel", "Nebula", "Radar", "Reactor", "Ocean", "Reef", "Jellyfish", "Aurora", "Kaleido", "Tendrils", "Cells", "Terrain", "Mandala", "Marble", "Eclipse", "Silk", "Prism", "Rosette", "Skyline", "Saturn", "Helix", "Fireworks" };
         // T applies a suggested palette; changing modes keeps the user's chosen colors.
         static readonly string[] ModeThemes = { "Fire", "Ocean", "Phosphor", "Ice", "Matrix", "Cyberpunk", "Neon", "Phosphor",
-            "Arcade", "Starlight", "Laser", "Cosmic", "Sonar", "Plasma", "Lagoon", "Coral", "Abyss", "Borealis", "Neon", "Ocean", "Toxic", "Phosphor", "Lotus", "Sorbet", "Supernova", "Orchid", "Dichroic", "Opal" };
+            "Arcade", "Starlight", "Laser", "Cosmic", "Sonar", "Plasma", "Lagoon", "Coral", "Abyss", "Borealis", "Neon", "Ocean", "Toxic", "Phosphor", "Lotus", "Sorbet", "Supernova", "Orchid", "Dichroic", "Opal", "Afterhours", "Solstice", "Ion", "Festival" };
         static readonly string[] ThemeNames =
         {
             "Fire", "Ocean", "Neon", "Matrix", "Rainbow", "Mono",
             "Synthwave", "Cyberpunk", "Sunset", "Amber", "Ice", "Toxic", "Blood", "Vapor", "Phosphor",
             "Arcade", "Starlight", "Laser", "Cosmic", "Sonar", "Plasma", "Lagoon", "Coral", "Abyss", "Borealis",
-            "Lotus", "Sorbet", "Supernova", "Orchid", "Dichroic", "Opal",
+            "Lotus", "Sorbet", "Supernova", "Orchid", "Dichroic", "Opal", "Afterhours", "Solstice", "Ion", "Festival",
         };
         static readonly int[][] ThemeStops =
         {
@@ -688,6 +688,10 @@ namespace TermVis
             new[] { 0x240832, 0x8043FF, 0xFB56CB, 0xB3A0FF, 0xFFE4FA },
             new[] { 0x171044, 0x006ADC, 0x10F3CD, 0xFF43BB, 0xFFE764 },
             new[] { 0x171F50, 0x756FFF, 0x54F4DD, 0xFBAADD, 0xFFFCDD },
+            new[] { 0x080926, 0x332487, 0xA831BB, 0xFF5879, 0xFFC675, 0xFFFADE },
+            new[] { 0x060F28, 0x20406B, 0x539EAE, 0xFC9967, 0xFFDA91, 0xFFF9EB },
+            new[] { 0x080924, 0x5030DC, 0xFF3CA4, 0x0CBAD9, 0x51FFEF, 0xF5FFFF },
+            new[] { 0x100826, 0x6051FF, 0x23FADC, 0xFF327E, 0xFFBE31, 0xFFFFDA },
         };
         static readonly string[] GlyphNames = { "Blocks", "ASCII", "Code", "Dots" };
         static readonly string[] ColorByNames = { "Height", "Frequency", "Loudness" };
@@ -924,6 +928,18 @@ namespace TermVis
             AddOption(27, "detail", "Loops", 8, 2, 16, 1);
             AddOption(27, "flow", "Weave twist", 1, 0, 2, 0.1f);
             AddOption(27, "zoom", "Zoom", 1, 0.5f, 2, 0.1f);
+            AddOption(28, "towers", "Tower count", 22, 6, 48, 2);
+            AddOption(28, "moon", "Moon size", 1, 0.4f, 2, 0.1f);
+            AddOption(28, "ripples", "Water ripples", 1, 0, 3, 0.25f);
+            AddOption(29, "tilt", "Ring tilt", 18, -45, 45, 3);
+            AddOption(29, "bands", "Cloud bands", 12, 3, 24, 1);
+            AddOption(29, "zoom", "Zoom", 1, 0.5f, 2, 0.1f);
+            AddOption(30, "turns", "Helix turns", 2, 1, 5, 0.25f);
+            AddOption(30, "rungs", "Rung count", 36, 8, 80, 2);
+            AddOption(30, "width", "Strand width", 1, 0.5f, 2, 0.1f);
+            AddOption(31, "bursts", "Burst count", 5, 1, 12, 1);
+            AddOption(31, "sparks", "Sparks per burst", 64, 12, 144, 4);
+            AddOption(31, "trails", "Spark trails", 1, 0.25f, 2, 0.25f);
         }
 
         void ResetEffect()
@@ -1212,6 +1228,221 @@ namespace TermVis
                     else scr.Set(col,row/2,'▀',top,color);
                 }
             }
+        }
+
+        // Scene pixels are square half-cells. Keep one reusable surface so reflections
+        // and overlapping trails can sample the image before packing terminal rows.
+        int[] vista = new int[0];
+
+        void DrawVista(int vh, double bass)
+        {
+            int w = scr.W, h = vh*2;
+            if (w < 1 || h < 2) return;
+            if (vista.Length < w*h) vista = new int[w*h];
+            double response = SceneValue("response");
+            double mid = Math.Min(1, Average(effectSmooth.V,10,30)*response);
+            double high = Math.Min(1, Average(effectSmooth.V,40,24)*response);
+            double t = effectTime;
+            for (int i=0; i<w*h; i++)
+            {
+                double star = Seed(i+735);
+                vista[i] = star > 0.983 ? Scale(Pal(0.98f),
+                    (0.42+0.25*Sin(t*4+star*900)+high*0.3)) : Scale(pal[0],0.48);
+            }
+            switch (Mode)
+            {
+                case 28: DrawSkyline(w,h,t,bass,mid,high); break;
+                case 29: DrawSaturn(w,h,t,bass,mid,high); break;
+                case 30: DrawHelix(w,h,t,bass,mid,high); break;
+                case 31: DrawFireworks(w,h,t,bass,mid,high); break;
+            }
+            for (int y=0; y<h; y+=2)
+                for (int x=0; x<w; x++)
+                    scr.Set(x,y/2,'▀',vista[y*w+x],vista[(y+1)*w+x]);
+        }
+
+        void DrawSkyline(int w, int h, double t, double bass, double mid, double high)
+        {
+            int shore = (int)(h*0.69), towers = (int)SceneValue("towers");
+            double moon = Math.Min(w,h)*0.156*SceneValue("moon")*(1+bass*0.14);
+            double ripple = SceneValue("ripples");
+            for (int x=0; x<w; x++)
+            {
+                double u = (x+0.5)/w;
+                int tower = (int)(u*towers);
+                double level = Band((float)u);
+                int roof = shore-(int)(h*(0.055+0.28*Seed(tower+72)+level*0.23));
+                int back = shore-(int)(h*(0.1+0.33*Seed((int)(u*towers*1.6)+318)+mid*0.08));
+                int left = (int)Math.Round(tower*w/(double)towers);
+                for (int y=0; y<shore; y++)
+                {
+                    int i = y*w+x;
+                    double v = y/(double)shore, dx = x-w*0.65, dy = y-h*0.26;
+                    double d = Math.Sqrt(dx*dx+dy*dy)/moon;
+                    double haze = v*v*0.77+0.55*Ridge(d,1.25);
+                    int c = Lerp(vista[i],Pal((float)haze),Math.Min(1,haze*2.3));
+                    if (d<1) c = Pal((float)(0.82-0.16*dy/moon+0.025*Sin(y*1.3+t)));
+                    if (y>=back) c = Pal((float)(0.11+v*0.21));
+                    if (y>=roof)
+                    {
+                        c = Scale(pal[0],0.64);
+                        if (x==left) c = Pal(0.21f);
+                        else if (y==roof) c = Pal((float)(0.28+level*0.6));
+                        else if ((y%2)==0 && (x-left)%2==1 && Seed(i)>0.42-level*0.32)
+                            c = Scale(Pal(0.37f+Seed(tower+19)*0.58f),
+                                0.6+0.2*Sin(t*3+i)+high*0.2);
+                    }
+                    vista[i] = c;
+                }
+            }
+            for (int y=shore; y<h; y++)
+            {
+                double depth = (y-shore)/(double)(h-shore);
+                for (int x=0; x<w; x++)
+                {
+                    double wave = Sin(0.13*x+7*y+t*3)+0.6*Sin(1.7*y-t*4+0.04*x);
+                    int sx = Clamp(x+(int)(wave*ripple*w*0.042*depth),0,w-1);
+                    int sy = Clamp(shore-1-(int)(depth*shore*(0.92+0.14*wave)),0,shore-1);
+                    vista[y*w+x] = y==shore ? Pal(0.49f) :
+                        Lerp(pal[0],vista[sy*w+sx],(0.61-0.28*depth)*(0.65+0.21*wave));
+                }
+            }
+        }
+
+        void DrawSaturn(int w, int h, double t, double bass, double mid, double high)
+        {
+            double angle = SceneValue("tilt")*Math.PI/180, ca = Math.Cos(angle), sa = Sin(angle);
+            double radius = Math.Min(w*0.19,h*0.32)*SceneValue("zoom")*(1+bass*0.11);
+            double bands = SceneValue("bands"), opening = 0.26+0.055*Sin(t*0.44)+mid*0.045;
+            for (int y=0; y<h; y++)
+                for (int x=0; x<w; x++)
+                {
+                    int i = y*w+x;
+                    double dx = (x+0.5-w*0.5)/radius, dy = (y+0.5-h*0.5)/radius;
+                    double u = dx*ca-dy*sa, v = dx*sa+dy*ca;
+                    double r2 = u*u+v*v, ring = Math.Sqrt(u*u+v*v/(opening*opening));
+                    int c = vista[i];
+                    if (r2<1)
+                    {
+                        double z = Math.Sqrt(1-r2);
+                        double lat = v+z*opening+0.032*Sin(6*u+t*2+Sin(v*13));
+                        double cloud = Sin(lat*bands+0.4*Sin(lat*33-t))+0.44*Sin(lat*bands*3+t);
+                        double sun = ClampD(0.35+0.52*z-0.65*u-0.53*v,0,1);
+                        double shade = 1-0.45*Ridge(lat-0.16,0.055);
+                        c = Scale(Pal((float)(0.46+0.19*sun+0.119*cloud)),(0.08+0.92*sun)*shade);
+                        c = Lerp(c,Pal(0.92f),0.85*Math.Pow(1-z,3));
+                    }
+                    else if (r2<2) c = Lerp(c,Pal(0.42f),0.7*Ridge(r2-1,0.16));
+                    // The far half is hidden behind the globe. Leave gaps between ring groups.
+                    if ((r2>=1 || v>0) && ring>1.18 && ring<2.43 &&
+                        (ring<1.84 || ring>1.94) && (ring<2.23 || ring>2.29))
+                    {
+                        double grain = Sin(ring*26)+Math.Min(0.48,radius*opening/42)*Sin(ring*69+t);
+                        double shine = Ridge(u+1.57+0.3*Sin(t),0.18);
+                        double shadow = v<0 && u>0 ? 1-0.78*Ridge(u+v/opening,0.7) : 1;
+                        c = Scale(Pal((float)(0.65+grain*0.16+shine*0.3+high*0.13)),shadow);
+                    }
+                    vista[i] = c;
+                }
+        }
+
+        void DrawHelix(int w, int h, double t, double bass, double mid, double high)
+        {
+            double turns = SceneValue("turns"), width = SceneValue("width");
+            int rungs = (int)SceneValue("rungs");
+            for (int x=0; x<w; x++)
+            {
+                double u = (x+0.5)/w;
+                double phase = u*turns*Math.PI*2-t*2+mid*0.42*Sin(u*8+t);
+                double center = h*(0.5+0.085*Sin(u*6+t));
+                double offset = h*(0.265+bass*0.055)*Sin(phase);
+                double z = Math.Cos(phase);
+                double rung = Math.Abs(Frac(u*rungs)-0.5)*w/rungs;
+                double level = Band((float)u);
+                double slope = h*turns*1.7*z/w;
+                double thickness = width*Math.Sqrt(1+slope*slope)*Math.Max(0.85,h*0.023);
+                for (int y=0; y<h; y++)
+                {
+                    double d = y-center;
+                    int i = y*w+x, c = vista[i];
+                    if (Math.Abs(d)<Math.Abs(offset))
+                    {
+                        double pulse = Ridge(d/offset-Sin(t*4-u*9),0.22);
+                        c = Lerp(c,Pal((float)(0.53+0.23*d/offset+0.22*pulse)),
+                            Ridge(rung,0.38+0.38*level)*(0.45+0.31*level+0.24*pulse));
+                    }
+                    // Paint the closer backbone last, broadening it as it approaches.
+                    for (int k=-1; k<=1; k+=2)
+                    {
+                        int side = z>0 ? k : -k;
+                        double depth = (1+z*side)*0.5;
+                        double dist = (d-side*offset)/(thickness*(0.73+depth*0.6));
+                        double node = Ridge(rung,0.66);
+                        double light = Ridge(dist,1+node*0.45);
+                        double hue = (side<0 ? 0.30 : 0.68)+0.12*depth+0.1*Sin(u*13-t*3);
+                        int strand = Lerp(Pal((float)hue),pal[63],light*(0.22+node*0.53+high*0.24));
+                        c = Lerp(c,strand,Math.Min(1,light*(0.78+depth*0.62)));
+                    }
+                    vista[i] = c;
+                }
+            }
+        }
+
+        void DrawFireworks(int w, int h, double t, double bass, double mid, double high)
+        {
+            int bursts = (int)SceneValue("bursts"), sparks = (int)SceneValue("sparks");
+            double trails = SceneValue("trails"), size = Math.Min(w,h);
+            for (int b=0; b<bursts; b++)
+            {
+                double clock = t*0.58+b/(double)bursts+0.34;
+                int id = (int)clock*317+b*43;
+                double age = Frac(clock), level = Band((b+0.5f)/bursts);
+                // Distribute consecutive launches across the sky with a little lateral drift.
+                double lane = Frac(0.31+(b-(int)clock*bursts)*0.618034+0.12*Seed(id+8));
+                double cx = w*(0.12+0.76*lane), cy = h*(0.22+0.32*Seed(id+2));
+                double hue = 0.24+0.57*Seed(id+25);
+                double reach = size*(0.21+0.18*Seed(id+3));
+                if (age<0.2)
+                {
+                    double rise = 1-age*5;
+                    for (int j=0; j<12; j++)
+                        Spark(w,h,cx,cy+(h-cy)*rise*rise+j,Pal((float)hue),1-j/12.0);
+                    continue;
+                }
+                double life = (age-0.2)*1.25;
+                for (int j=0; j<sparks; j++)
+                {
+                    double a = j*2.399963+id;
+                    double velocity = reach*(0.5+0.65*Seed(id+j+9));
+                    double vx = Math.Cos(a)*velocity, vy = Sin(a)*velocity;
+                    double fade = (1-life*life)*(0.71+0.24*Sin(j+age*33)+high*0.22+level*0.32);
+                    int color = Pal((float)(hue+0.22*Seed(id+j)+0.08*mid));
+                    int count = (int)(trails*8);
+                    for (int k=count; k>=0; k--)
+                    {
+                        double s = life-k*0.012;
+                        if (s<0) continue;
+                        double travel = 1-(1-s)*(1-s)*(1-s);
+                        double x = cx+vx*travel, y = cy+vy*travel+size*0.41*s*s;
+                        Spark(w,h,x,y,k==0 ? Lerp(color,pal[63],0.26+bass*0.49) : color,
+                            fade*(1-k/(count+1.0)));
+                    }
+                }
+            }
+        }
+
+        // Subpixel coverage keeps small, fast embers visible between cells.
+        void Spark(int w, int h, double x, double y, int color, double light)
+        {
+            int x0 = (int)Math.Floor(x), y0 = (int)Math.Floor(y);
+            for (int py=y0; py<=y0+1; py++)
+                for (int px=x0; px<=x0+1; px++)
+                {
+                    if (px<0 || px>=w || py<0 || py>=h) continue;
+                    double weight = (1-Math.Abs(x-px))*(1-Math.Abs(y-py));
+                    int i = py*w+px;
+                    vista[i] = Lerp(vista[i],color,Math.Min(1,weight*light*1.65));
+                }
         }
 
         // Browse against a snapshot. Autosave waits until the preview is accepted or cancelled.
@@ -1945,6 +2176,7 @@ namespace TermVis
             float response = SceneValue("response");
             float bass = Clamp01(Average(effectSmooth.V, 0, 10) * response), energy = Clamp01(Average(effectSmooth.V, 0, 64) * response);
             effectTime += dt * EffectSpeed * (0.35 + bass * 1.3);
+            if (Mode >= 28) { DrawVista(vh, bass); return; }
             if (Mode >= 22) { DrawPrism(vh, bass); return; }
             braille.Begin(scr.W, vh);
             switch (Mode)
@@ -2464,7 +2696,7 @@ namespace TermVis
             {
                 "DMZ TermVis controls",
                 "",
-                "M / Shift+M  next / previous mode (28 modes)",
+                "M / Shift+M  next / previous mode (32 modes)",
                 "1-8          original modes: bars through scope",
                 "9/0/-/=      kaleido / tendrils / cells / terrain",
                 "Space        play / pause music",
@@ -2554,21 +2786,23 @@ namespace TermVis
                 string a = args[i].TrimStart('-', '/').ToLowerInvariant();
                 if (a == "h" || a == "help" || a == "?")
                 {
-                    Console.WriteLine("DMZ TermVis 1.4 - terminal audio visualizer");
+                    Console.WriteLine("DMZ TermVis 1.5 - terminal audio visualizer");
                     Console.WriteLine();
                     Console.WriteLine("Usage: termvis [options]");
                     Console.WriteLine("  --mic                 Windows: visualize the microphone instead of system audio");
                     Console.WriteLine("  --system              Windows: visualize system audio (default)");
                     Console.WriteLine("                        (macOS always uses the default input device)");
-                    Console.WriteLine("  --mode <name|1-28>    bars, mirror, wave, waterfall, rain, code, radial, scope,");
+                    Console.WriteLine("  --mode <name|1-32>    bars, mirror, wave, waterfall, rain, code, radial, scope,");
                     Console.WriteLine("                        retro, warp, tunnel, nebula, radar, reactor,");
                     Console.WriteLine("                        ocean, reef, jellyfish, aurora, kaleido, tendrils, cells, terrain,");
-                    Console.WriteLine("                        mandala, marble, eclipse, silk, prism, rosette");
+                    Console.WriteLine("                        mandala, marble, eclipse, silk, prism, rosette,");
+                    Console.WriteLine("                        skyline, saturn, helix, fireworks");
                     Console.WriteLine("  --theme <name>        fire, ocean, neon, matrix, rainbow, mono, synthwave,");
-                    Console.WriteLine("                        cyberpunk, sunset, amber, ice, toxic, blood, vapor, phosphor");
+                    Console.WriteLine("                        cyberpunk, sunset, amber, ice, toxic, blood, vapor, phosphor,");
                     Console.WriteLine("                        arcade, starlight, laser, cosmic, sonar, plasma,");
                     Console.WriteLine("                        lagoon, coral, abyss, borealis,");
-                    Console.WriteLine("                        lotus, sorbet, supernova, orchid, dichroic, opal");
+                    Console.WriteLine("                        lotus, sorbet, supernova, orchid, dichroic, opal,");
+                    Console.WriteLine("                        afterhours, solstice, ion, festival");
                     Console.WriteLine("  --effectspeed <n>     set all scene speeds, 0.25..4 (legacy shortcut)");
                     Console.WriteLine("  --effectdetail <n>    set scene count multipliers, 0.5..2 (legacy shortcut)");
                     Console.WriteLine("  --jellyfish.count <n> jellyfish count, 1..20");
