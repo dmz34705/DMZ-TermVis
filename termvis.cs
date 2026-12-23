@@ -644,16 +644,16 @@ namespace TermVis
     sealed class Viz
     {
         static readonly string[] ModeNames = { "Bars", "Mirror", "Wave", "Waterfall", "Rain", "Code", "Radial", "Scope",
-            "Retro", "Warp", "Tunnel", "Nebula", "Radar", "Reactor", "Ocean", "Reef", "Jellyfish", "Aurora", "Kaleido", "Tendrils", "Cells", "Terrain", "Mandala", "Marble", "Eclipse", "Silk", "Prism", "Rosette", "Skyline", "Saturn", "Helix", "Fireworks", "Morpho", "Mercury", "Cathedral", "Infinity", "Journey" };
+            "Retro", "Warp", "Tunnel", "Nebula", "Radar", "Reactor", "Ocean", "Reef", "Jellyfish", "Aurora", "Kaleido", "Tendrils", "Cells", "Terrain", "Mandala", "Marble", "Eclipse", "Silk", "Prism", "Rosette", "Skyline", "Saturn", "Helix", "Fireworks", "Morpho", "Mercury", "Cathedral", "Infinity", "Journey", "Castaway", "Regatta", "Shoal", "Scuba", "Whaleshark", "Voyage" };
         // T applies a suggested palette; changing modes keeps the user's chosen colors.
         static readonly string[] ModeThemes = { "Fire", "Ocean", "Phosphor", "Ice", "Matrix", "Cyberpunk", "Neon", "Phosphor",
-            "Arcade", "Starlight", "Laser", "Cosmic", "Sonar", "Plasma", "Lagoon", "Coral", "Abyss", "Borealis", "Neon", "Ocean", "Toxic", "Phosphor", "Lotus", "Sorbet", "Supernova", "Orchid", "Dichroic", "Opal", "Afterhours", "Solstice", "Ion", "Festival", "Papillon", "Quicksilver", "Mosaic", "Ultraviolet", "Lucid" };
+            "Arcade", "Starlight", "Laser", "Cosmic", "Sonar", "Plasma", "Lagoon", "Coral", "Abyss", "Borealis", "Neon", "Ocean", "Toxic", "Phosphor", "Lotus", "Sorbet", "Supernova", "Orchid", "Dichroic", "Opal", "Afterhours", "Solstice", "Ion", "Festival", "Papillon", "Quicksilver", "Mosaic", "Ultraviolet", "Lucid", "Hibiscus", "Spinnaker", "Parrotfish", "Diveblue", "Pelagic", "Atoll" };
         static readonly string[] ThemeNames =
         {
             "Fire", "Ocean", "Neon", "Matrix", "Rainbow", "Mono",
             "Synthwave", "Cyberpunk", "Sunset", "Amber", "Ice", "Toxic", "Blood", "Vapor", "Phosphor",
             "Arcade", "Starlight", "Laser", "Cosmic", "Sonar", "Plasma", "Lagoon", "Coral", "Abyss", "Borealis",
-            "Lotus", "Sorbet", "Supernova", "Orchid", "Dichroic", "Opal", "Afterhours", "Solstice", "Ion", "Festival", "Papillon", "Quicksilver", "Mosaic", "Ultraviolet", "Lucid",
+            "Lotus", "Sorbet", "Supernova", "Orchid", "Dichroic", "Opal", "Afterhours", "Solstice", "Ion", "Festival", "Papillon", "Quicksilver", "Mosaic", "Ultraviolet", "Lucid", "Hibiscus", "Spinnaker", "Parrotfish", "Diveblue", "Pelagic", "Atoll",
         };
         static readonly int[][] ThemeStops =
         {
@@ -697,6 +697,13 @@ namespace TermVis
             new[] { 0x10092F, 0x3920A2, 0x007ADD, 0x11E8BD, 0xF02A82, 0xFFAD32, 0xFFF8B8 },
             new[] { 0x0A0325, 0x2822B9, 0xBA22FF, 0xFF4680, 0xFFB766, 0xFFFCDE },
             new[] { 0x090725, 0x3922A7, 0x138CFF, 0x1DF5DE, 0x9C52FA, 0xFF5088, 0xFFD277, 0xFFFCE4 },
+            // Deep shadow, open water, shallows, foam, twilight, coral, sand and sun.
+            new[] { 0x100F32,0x26306C,0x087E99,0x4AE0C7,0xAAF8E4,0x884691,0xFF6967,0xFFBD63,0xFFFAC2 },
+            new[] { 0x071837,0x163579,0x047CC8,0x36DAED,0xC1F6FF,0x625BA3,0xF44145,0xFFB135,0xFFFFEF },
+            new[] { 0x040E31,0x09397F,0x008DAD,0x19E7B9,0xBBFFF4,0x8B42CC,0xFF4879,0xFFC62F,0xFFFBD2 },
+            new[] { 0x030D24,0x0B346C,0x086592,0x18C1D4,0xBCFAFF,0x504FA0,0xEF5C4E,0xF2BE45,0xFFFCE3 },
+            new[] { 0x020B26,0x10276B,0x1562BA,0x31B5EB,0xBEFFFF,0x5C50A3,0xFF8290,0xFAD17D,0xF2FFFF },
+            new[] { 0x06142E,0x103B70,0x007F9E,0x25D9C5,0xC5FFF6,0x704691,0xFF5960,0xFFC164,0xFFFADE },
         };
         static readonly string[] GlyphNames = { "Blocks", "ASCII", "Code", "Dots" };
         static readonly string[] ColorByNames = { "Height", "Frequency", "Loudness" };
@@ -723,7 +730,12 @@ namespace TermVis
             public float Value, Default, Min, Max, Step;
             public bool Density;
             public void Set(float value) { Value = Math.Max(Min, Math.Min(Max, Step >= 1 ? (float)Math.Round(value) : value)); }
-            public string Display() { return Step >= 1 ? Value.ToString("0") : "x" + Value.ToString("0.00"); }
+            public string Display()
+            {
+                if (Key=="castaway.night") return OnOff(Value>0);
+                if (Key=="voyage.fade") return (Value*100).ToString("0")+"%";
+                return Step >= 1 ? Value.ToString("0") : "x" + Value.ToString("0.00");
+            }
         }
         readonly List<EffectOption> effectOptions = new List<EffectOption>();
         readonly Dictionary<string, EffectOption> optionKeys = new Dictionary<string, EffectOption>();
@@ -955,6 +967,24 @@ namespace TermVis
             AddOption(34, "facets", "Window facets", 10, 4, 18, 1);
             AddOption(35, "twist", "Tunnel twist", 1, -2, 2, 0.1f);
             AddOption(36, "seconds", "Seconds per scene", 24, 6, 90, 2);
+            AddOption(37, "night", "Moonlight", 0, 0, 1, 1);
+            AddOption(37, "palms", "Palm trees", 3, 1, 6, 1);
+            AddOption(37, "sun", "Sun size", 1, 0.5f, 1.5f, 0.1f);
+            AddOption(37, "surf", "Surf height", 1, 0, 2, 0.1f);
+            AddOption(38, "boats", "Sailboats", 4, 1, 8, 1);
+            AddOption(38, "sail", "Sail size", 1, 0.6f, 1.3f, 0.1f);
+            AddOption(38, "swell", "Ocean swell", 1, 0, 2, 0.1f);
+            AddOption(39, "fish", "Reef fish", 14, 3, 36, 1);
+            AddOption(39, "size", "Fish size", 1, 0.5f, 1.6f, 0.1f);
+            AddOption(39, "coral", "Coral density", 1, 0, 2, 0.25f);
+            AddOption(40, "torch", "Torch reach", 1, 0.3f, 1.6f, 0.1f);
+            AddOption(40, "bubbles", "Bubble count", 16, 0, 40, 2);
+            AddOption(40, "wreck", "Wreck size", 1, 0.6f, 1.4f, 0.1f);
+            AddOption(41, "size", "Shark size", 1, 0.6f, 1.3f, 0.1f);
+            AddOption(41, "escorts", "Pilot fish", 9, 0, 24, 1);
+            AddOption(41, "spots", "Spot brightness", 1, 0.2f, 1.4f, 0.1f);
+            AddOption(42, "seconds", "Seconds per scene", 20, 6, 90, 2);
+            AddOption(42, "fade", "Crossfade length", 0.2f, 0, 0.5f, 0.05f);
         }
 
         void ResetEffect()
@@ -1244,6 +1274,519 @@ namespace TermVis
                 }
             }
         }
+
+        readonly Marine marine = new Marine();
+
+        // Draw into square half-cells. Distances use a 160 x 90 composition with
+        // extra ocean on the sides or above and below for other aspect ratios.
+        sealed class Marine
+        {
+            int w,h,scene;
+            int[] pixels = new int[0];
+            double unit,width,height,t,bass,mid,high,phase;
+            int ink,deep,sea,aqua,foam,violet,red,gold,white;
+            Viz viz;
+            double Option(string key) { return viz.modeOptions[scene][key].Value; }
+            static double Sat(double v) { return ClampD(v,0,1); }
+            static int Mix(int a,int b,double f) { return Lerp(a,b,Sat(f)); }
+            int X(double x) { return (int)Math.Round(x*unit); }
+            void Dot(int x,int y,int c)
+            {
+                if (x>=0 && x<w && y>=0 && y<h) pixels[y*w+x]=c;
+            }
+            void Span(int y,int l,int r,int c)
+            {
+                if (y<0 || y>=h) return;
+                int end=y*w+Math.Min(w-1,r);
+                for (int i=y*w+Math.Max(0,l);i<=end;i++) pixels[i]=c;
+            }
+            void Oval(double x,double y,double rx,double ry,int c)
+            {
+                int cx=X(x),cy=X(y);
+                double a=Math.Max(0.5,rx*unit), b=Math.Max(0.5,ry*unit);
+                int n=(int)b;
+                for (int j=-n;j<=n;j++)
+                {
+                    int d=(int)(a*Math.Sqrt(Math.Max(0,1-j*j/(b*b))));
+                    Span(cy+j,cx-d,cx+d,c);
+                }
+            }
+            void Stroke(double ax,double ay,double bx,double by,double size,int c)
+            {
+                int n=Math.Max(1,(int)Math.Ceiling(unit*Math.Max(Math.Abs(bx-ax),Math.Abs(by-ay))));
+                for (int i=0;i<=n;i++)
+                {
+                    double f=i/(double)n,x=ax+(bx-ax)*f,y=ay+(by-ay)*f;
+                    if (size*unit<1.7) Dot(X(x),X(y),c);
+                    else Oval(x,y,size*0.5,size*0.5,c);
+                }
+            }
+            void Tri(double ax,double ay,double bx,double by,double cx,double cy,int c)
+            {
+                if (ay>by) { Tri(bx,by,ax,ay,cx,cy,c); return; }
+                if (by>cy) { Tri(ax,ay,cx,cy,bx,by,c); return; }
+                if (ay==cy) return;
+                for (int j=Math.Max(0,(int)Math.Ceiling(ay*unit));j<=Math.Min(h-1,(int)(cy*unit));j++)
+                {
+                    double y=ClampD(j/unit,ay,cy);
+                    int l=X(ax+(cx-ax)*(y-ay)/(cy-ay));
+                    int r=y<by ? X(ax+(bx-ax)*(y-ay)/(by-ay)) :
+                        cy==by ? X(bx) : X(bx+(cx-bx)*(y-by)/(cy-by));
+                    Span(j,Math.Min(l,r),Math.Max(l,r),c);
+                }
+            }
+
+            public void Draw(Viz owner,int vh,float dt,double low,double response)
+            {
+                viz=owner; w=viz.scr.W; h=vh*2;
+                if (pixels.Length<w*h) pixels=new int[w*h];
+                unit=Math.Min(w/140.0,h/90.0);
+                width=w/unit; height=h/unit;
+                t=viz.effectTime; bass=low;
+                mid=Sat(Average(viz.effectSmooth.V,10,30)*response);
+                high=Sat(Average(viz.effectSmooth.V,40,24)*response);
+                ink=Scale(viz.pal[0],0.67); deep=viz.pal[8]; sea=viz.pal[16];
+                aqua=viz.pal[24]; foam=viz.pal[31]; violet=viz.pal[39];
+                red=viz.pal[47]; gold=viz.pal[55]; white=viz.pal[63];
+                int first=viz.Mode;
+                double blend=0;
+                if (first==42)
+                {
+                    phase=(phase+dt/viz.SceneValue("seconds"))%5;
+                    first=37+(int)phase;
+                    double fade=viz.SceneValue("fade");
+                    if (fade>0) blend=Sat(1-(1-Frac(phase))/fade);
+                    blend=blend*blend*(3-2*blend);
+                }
+                for (int pass=0;pass<(blend>0 ? 2 : 1);pass++)
+                {
+                    scene=pass==0 ? first : first==41 ? 37 : first+1;
+                    if (scene<=38) Surface(scene==37);
+                    else Underwater();
+                    for (int y=0;y<vh;y++)
+                        for (int x=0;x<w;x++)
+                        {
+                            int i=y*w+x,a=pixels[2*y*w+x],b=pixels[(2*y+1)*w+x];
+                            if (pass==1)
+                            {
+                                a=Lerp(viz.scr.Fg[i],a,blend);
+                                b=Lerp(viz.scr.Bg[i],b,blend);
+                            }
+                            viz.scr.Set(x,y,'▀',a,b);
+                        }
+                }
+            }
+
+            void Surface(bool island)
+            {
+                int line=Clamp(X(height*0.58),1,h-1);
+                double shore=line/unit;
+                double sx=width*(island ? 0.69 : 0.25),sy=shore-(island ? 10 : 23);
+                double radius=(island ? 15*Option("sun") : 8)*(1+0.06*bass);
+                double swell=Option(island ? "surf" : "swell");
+                bool night=island && Option("night")>0;
+                if (night) sy-=10;
+                for (int j=0;j<line;j++)
+                {
+                    double v=j/(double)line,y=j/unit;
+                    int sky=island ? (v<0.57 ? Mix(deep,red,v/0.57) : Mix(red,gold,(v-0.57)*2.4))
+                        : Mix(deep,foam,Math.Sqrt(v));
+                    if (night) sky=Mix(ink,deep,v);
+                    for (int i=0;i<w;i++)
+                    {
+                        double x=i/unit,dx=x-sx,dy=y-sy;
+                        double d=Math.Sqrt(dx*dx+dy*dy)/radius;
+                        int c=Mix(sky,island ? gold : white,0.65*Ridge(d,1.35));
+                        double cloud=Sin(x*0.12+v*18-t*0.17)+0.55*Sin(x*0.29-v*41+t*0.21)+Sin(v*55+x*0.04);
+                        c=Mix(c,island ? violet : white,(cloud-1.33)*0.45);
+                        if (d<1) c=Mix(white,gold,0.22+dy/radius*0.35);
+                        if (night)
+                        {
+                            c=Mix(sky,aqua,0.49*Ridge(d,1.4));
+                            if (Seed(j*w+i+88)>0.978) c=Mix(c,white,0.61+0.19*Sin(t*2+i)+0.19*high);
+                            if (d<1) c=Mix(foam,white,0.69+0.23*Sin(x*0.4+Sin(y)));
+                            c=Mix(c,deep,(cloud-1.24)*0.38);
+                        }
+                        if (y>shore-3-3*Sin(x*0.065)-1.6*Sin(x*0.21)-0.6*Sin(x*0.53))
+                            c=night ? Mix(ink,deep,0.58) : Mix(violet,deep,0.28+v*0.25);
+                        if (y>shore-1.3-1.5*Sin(x*0.18+1)) c=deep;
+                        pixels[j*w+i]=c;
+                    }
+                }
+                for (int k=0;k<6;k++)
+                {
+                    double x=width*Frac(0.41+k*0.036+t*0.017), y=shore-33+4*Sin(k*2+t*0.4);
+                    double flap=1.4*Sin(k+t*3);
+                    for (int side=-1;side<=1;side+=2) Stroke(x,y,x+side*2,y-0.6-flap,0.6,ink);
+                }
+                if (island)
+                {
+                    double root=width*0.26;
+                    Oval(root,shore,39,5,ink);
+                    Oval(root-4,shore-2,28,5,ink);
+                    int n=(int)Option("palms");
+                    for (int k=0;k<n;k++)
+                    {
+                        double baseX=root+(k==0 ? 0 : (k%2==1 ? -1 : 1)*(10+4*k));
+                        Palm(baseX,shore-4,k==0 ? 35 : 17+11*Seed(k+32),k%2==1 ? -1 : 1,k);
+                    }
+                    for(int k=0;k<32;k++) Oval(root-29+58*Seed(k+7),shore-4,3,1+5*Seed(k+67),ink);
+                }
+                // Reflect the finished sky and shoreline before adding boats and wakes.
+                for (int j=line;j<h;j++)
+                {
+                    double v=(j-line)/(double)(h-line),y=j/unit;
+                    double chop=Sin(2.31*y+1.7*t)+Sin(0.74*y-2*t);
+                    for (int i=0;i<w;i++)
+                    {
+                        double x=i/unit;
+                        double wave=Sin(x*0.23+y*1.72-t*2.2)+0.55*Sin(x*0.51-y*3.6+t)+chop;
+                        double offset=wave*swell*(1.3+bass*2.2)*(0.3+v);
+                        int rx=Clamp(i+X(offset),0,w-1),ry=Clamp(line-1-X((y-shore)*1.12+offset),0,line-1);
+                        int water=Mix(sea,ink,0.16+0.7*v+0.12*wave);
+                        int c=Mix(water,pixels[ry*w+rx],(island ? 0.85 : 0.46)-0.34*v);
+                        double glitter=Ridge(x-sx+offset*2,5+v*10);
+                        c=Mix(c,white,glitter*(0.62+0.37*wave+high*0.6));
+                        if (wave>2.35-high*0.4) c=Mix(c,foam,0.36+high*0.3);
+                        if (night)
+                        {
+                            double crest=Ridge(Sin(y*0.51+wave*0.34-t*1.3),0.13+0.08*bass);
+                            c=Mix(c,aqua,crest*(0.32+0.42*v+0.36*high));
+                        }
+                        pixels[j*w+i]=c;
+                    }
+                }
+                int boats=island ? 1 : (int)Option("boats");
+                for(int k=boats-1;k>=0;k--)
+                {
+                    double size=island ? 0.36 : k==0 ? 1 : 0.19+0.24*Seed(k+15);
+                    double x=width*(island ? 0.83+0.045*Sin(t*0.45) : k==0 ? 0.55+0.12*Sin(t*0.39) :
+                        Frac(k*0.618+0.24+t*0.019));
+                    double y=shore+size*16+swell*(0.6+bass*1.9)*Sin(t*2.2+k);
+                    Boat(x,y,size,island ? 1 : Option("sail"),k);
+                }
+            }
+
+            void Palm(double x,double y,double size,int side,int seed)
+            {
+                double cx=x+side*size*(0.29+0.04*Sin(t+seed)+mid*0.05), cy=y-size;
+                double prev=x;
+                for(int i=1;i<=16;i++)
+                {
+                    double f=i/16.0,px=x+(cx-x)*f*f;
+                    Stroke(prev,y-size*(i-1)/16,px,y-size*f,1+size*0.065*(1-f),ink);
+                    prev=px;
+                }
+                for(int k=0;k<10;k++)
+                {
+                    double a=k*0.628+0.15*Sin(t+seed+k);
+                    double len=size*(0.34+0.21*Seed(71+k));
+                    for(int j=0;j<=24;j++)
+                    {
+                        double f=j/24.0;
+                        double px=cx+len*f*Math.Cos(a);
+                        double py=cy+len*(0.66*f*Sin(a)-1.45*f*(1-f)+0.21*f*f);
+                        double fringe=len*(0.09+0.17*Seed(k*21+j))*Sin(f*3.14);
+                        Stroke(px,py,px+fringe*Math.Cos(a),py+fringe,1,ink);
+                    }
+                }
+                Oval(cx,cy,2,2,ink);
+            }
+
+            void Boat(double x,double y,double s,double sail,int k)
+            {
+                double mast=x-3*s, top=y-51*s*sail,foot=y-10*s;
+                int paint=k%2==0 ? red : gold;
+                for (int j=0;j<17*s;j++)
+                {
+                    double wave=Sin(j*1.9+t*3)*s*(3+mid*3);
+                    double len=(20-j)*s;
+                    Stroke(x+wave-len,y+j,x+wave+len,y+j,1,Mix(deep,paint,0.5*Seed(j+5)));
+                }
+                for (int j=0;j<22;j++)
+                {
+                    double f=Frac(t*0.54+j*0.135);
+                    double px=x-s*(17+f*46),py=y+s*(1+f*7*Seed(j));
+                    Stroke(px,py,px+5*s,py,0.7,Mix(aqua,foam,1-f));
+                }
+                Stroke(mast,top,mast,y-4*s,1.3*s,ink);
+                // Curved spinnaker panels and a battened main sail.
+                int n=Math.Max(1,X(foot-top));
+                for(int j=0;j<=n;j++)
+                {
+                    double f=j/(double)n,py=top+(foot-top)*f;
+                    double bow=(5+mid*3)*Sin(f*Math.PI);
+                    double l=mast-s*(2+18*f+bow*0.5),r=mast+s*(2+20*f+bow);
+                    int stripe=f<0.18 ? paint : f<0.26 ? gold : f>0.86 ? deep : white;
+                    Span(X(py),X(l),X(mast-s),Mix(stripe,sea,0.12*f));
+                    Span(X(py),X(mast+s*(2+6*f)),X(r),Mix(f>0.62 && f<0.75 ? white : paint,gold,0.33*Sin(f*3.14)));
+                    Dot(X(l),X(py),foam);
+                }
+                Tri(mast,top,mast-9*s,top-s*Sin(t*4),mast,top+3*s,paint);
+                Stroke(mast,top,x+25*s,y-5*s,0.65,ink);
+                Oval(x-3*s,y-5*s,10*s,3.8*s,white);
+                Stroke(x-10*s,y-7*s,x+3*s,y-7*s,1.3*s,deep);
+                for(int j=0;j<=X(6*s);j++)
+                {
+                    double f=j/(double)Math.Max(1,X(6*s));
+                    Span(X(y)-j,X(x-s*(16+6*f)),X(x+s*(14+12*f)),f>0.83 ? white : f<0.33 ? paint : ink);
+                }
+                for(int j=0;j<5;j++) Oval(x+(j*6-12)*s,y-3*s,s,0.65*s,foam);
+                Stroke(x+13*s,y,x+21*s,y-2*s,s,white);
+            }
+
+            void Underwater()
+            {
+                double floor=height*0.90;
+                for(int i=0;i<w;i++)
+                {
+                    double x=i/unit, u=x/width;
+                    double band=viz.Band((float)u);
+                    for(int j=0;j<h;j++)
+                    {
+                        double y=j/unit,v=y/height;
+                        double q=x-y*0.39+2*Sin(t*0.43+v*4);
+                        double rays=Sin(q*0.23+t*0.5)+0.65*Sin(q*0.47-t*0.2)+0.41*Sin(q*0.8+t);
+                        int c=v<0.4 ? Mix(aqua,sea,0.29+1.75*v) : Mix(sea,ink,(v-0.4)*1.47);
+                        c=Mix(c,foam,(0.15+0.12*rays+0.24*band)*(1-v)*(1-0.45*v));
+                        double net=Sin(x*0.37+t+Sin(y*0.53))+Sin(y*0.95-t+Sin(x*0.18));
+                        c=Mix(c,foam,(1+high)*Ridge(net,0.29)*Ridge(y,5)*0.83);
+                        if (scene!=41 && y>floor-6*Sin(0.09*x)-5*Sin(x*0.17))
+                            c=Mix(deep,sea,(1-v)*2+Ridge(net,0.2)*0.15);
+                        pixels[j*w+i]=c;
+                    }
+                }
+                for(int k=0;k<100;k++)
+                {
+                    double x=width*Frac(Seed(k+500)+t*0.005),y=height*Frac(Seed(k+600)-t*0.02);
+                    int i=X(x),j=X(y);
+                    if(i<w && j<h) Dot(i,j,Mix(pixels[j*w+i],foam,(0.2+high*0.48)*Seed(k+4)));
+                }
+                for(int k=0;k<34;k++)
+                {
+                    double x=width*Frac(0.5+Seed(k+56)*0.65-t*0.032);
+                    double y=height*(0.20+0.24*Seed(k+72))+4*Sin(0.06*x+t);
+                    double size=1+1.6*Seed(k+12);
+                    int c=Mix(deep,sea,0.48);
+                    Oval(x,y,size,0.4*size,c);
+                    Tri(x+size,y,x+size*1.7,y-size*0.71,x+size*1.7,y+size*0.71,c);
+                }
+                if (scene==41) { Shark(); return; }
+                double density=scene==39 ? Option("coral") : 0.66;
+                if (scene==40) Wreck();
+                for(int k=0;k<(int)(density*width*0.38);k++)
+                {
+                    double x=width*Seed(k+42),y=height-3-9*Seed(k+101);
+                    double size=5+11*Seed(k+84)+6*viz.Band((float)(x/width));
+                    int c=k%4==0 ? violet : k%4==1 ? red : k%4==2 ? aqua : gold;
+                    Coral(x,y,size,-1.57+0.4*Sin(k+t*0.42),3,Mix(ink,c,0.46+0.53*Seed(k+23)),k);
+                    Oval(x,y+6,6,7,ink);
+                }
+                // Seagrass at the near edge sways with the current.
+                for (int k=0;k<(int)(density*width*0.21);k++)
+                {
+                    double root=width*Seed(k+813);
+                    for (int blade=-1;blade<=1;blade++)
+                    {
+                        double len=5+9*Seed(k*3+blade+618);
+                        double px=root,py=height;
+                        for(int j=1;j<=6;j++)
+                        {
+                            double f=j/6.0;
+                            double bx=root+f*(3*blade+Sin(t*1.4+root+f*2)*(2+mid*2));
+                            Stroke(px,py,bx,height-f*len,1.8-f,Mix(ink,aqua,0.13+0.45*f));
+                            px=bx;py=height-f*len;
+                        }
+                    }
+                }
+                if (scene==40) Diver();
+                else
+                {
+                    double size=Option("size");
+                    for(int k=(int)Option("fish")-1;k>=0;k--)
+                    {
+                        double s=(k<3 ? 1.12-k*0.14 : 0.30+0.34*Seed(k+27))*size;
+                        int dir=k%3==1 ? -1 : 1;
+                        double x=k<3 ? width*(0.215+k*0.282+0.064*Sin(t*0.64+k*0.95)) :
+                            (width+36)*Frac(Seed(k+15)+dir*t*0.05)-18;
+                        double y=height*(k<3 ? 0.39+k*0.108 : 0.13+0.54*Seed(k+99))+4*Sin(t*1.5+k);
+                        Fish(x,y,s,dir,k);
+                    }
+                }
+            }
+
+            void Coral(double x,double y,double size,double angle,int depth,int c,int seed)
+            {
+                double u=x+size*0.46*Math.Cos(angle),v=y+size*0.46*Sin(angle);
+                Stroke(x,y,u,v,0.8+0.68*depth,c);
+                if (depth==0) { Oval(u,v,0.72,0.82,Mix(c,white,0.28+high*0.48)); return; }
+                for (int side=-1;side<=1;side+=2)
+                    Coral(u,v,size*0.72,angle+side*(0.38+0.43*Seed(seed+side)),depth-1,c,seed*2+side);
+            }
+
+            void Fish(double x,double y,double size,int dir,int k)
+            {
+                double beat=viz.Band((k%12)/12f);
+                double s=size*(1+0.055*beat),dx=dir*s;
+                double tail=Sin(5*t+k)*(2+mid);
+                int body=k%3==0 ? gold : k%3==1 ? red : aqua;
+                int stripe=k%3==0 ? ink : k%3==1 ? white : violet;
+                Tri(x-8*dx,y,x-17*dx,y-(7+tail)*s,x-17*dx,y+(7-tail)*s,body);
+                Tri(x+4*dx,y-4*s,x-9*dx,y-14*s,x-5*dx,y,body);
+                Tri(x+4*dx,y+4*s,x-7*dx,y+12*s,x-5*dx,y,body);
+                int r=Math.Max(1,X(11*s));
+                for(int i=-r;i<=r;i++)
+                {
+                    double a=i/(double)r;
+                    double b=8*s*Math.Sqrt(Math.Max(0,1-a*a));
+                    double bar=Math.Abs(Sin(a*5+0.5));
+                    int c=bar<0.52 ? stripe : k%3==1 && bar<0.72 ? ink : body;
+                    int col=X(x)+i*dir;
+                    for(int j=-X(b);j<=X(b);j++)
+                        Dot(col,X(y)+j,Mix(c,j<0 ? white : deep,Math.Abs(j)/(double)(X(b)+1)*0.44));
+                }
+                Tri(x,y,x-7*dx,y+4*s+tail*s,x-6*dx,y-2*s,body);
+                Oval(x+6*dx,y-2*s,2.1*s,2.1*s,white);
+                Oval(x+6.5*dx,y-2*s,1.25*s,1.25*s,ink);
+                Dot(X(x+7*dx),X(y-2.6*s),white);
+            }
+
+            void Wreck()
+            {
+                double x=width*0.79,y=height*0.82,s=Option("wreck");
+                int rust=Mix(ink,red,0.49), rail=Mix(deep,aqua,0.53);
+                Stroke(x,y,x-5*s,y-47*s,2.4*s,ink);
+                Stroke(x-16*s,y-34*s,x+5*s,y-39*s,1,ink);
+                Stroke(x-5*s,y-47*s,x+27*s,y-18*s,0.7,ink);
+                Stroke(x-5*s,y-47*s,x-24*s,y-8*s,0.7,ink);
+                for(int k=0;k<4;k++)
+                    Stroke(x+(k*5-13)*s,y-8*s,x+(k*5-14)*s,y-24*s,2*s,ink);
+                Stroke(x-17*s,y-23*s,x+4*s,y-27*s,3*s,ink);
+                Stroke(x-17*s,y-14*s,x+4*s,y-18*s,4*s,rust);
+                Stroke(x-17*s,y-23*s,x+4*s,y-27*s,1,rail);
+                for(int j=-32;j<=32;j++)
+                {
+                    double u=x+j*s,v=y-s*(12+j*0.25);
+                    Stroke(u,v,u+4*s,y+10*s,2.1*s,Mix(ink,rust,0.34+0.12*Sin(j)));
+                    Stroke(u,v,u,v+1.4*s,1.3*s,rail);
+                    if (j%8==0) Stroke(u,v,u-s,v-5*s,1,rail);
+                }
+                Stroke(x-33*s,y-9*s,x+31*s,y-25*s,1,rail);
+                for(int j=-3;j<4;j++)
+                {
+                    Oval(x+j*7*s,y-(6+1.75*j)*s,2.1*s,2.1*s,rust);
+                    Oval(x+j*7*s,y-(6+1.75*j)*s,1.3*s,1.3*s,Mix(ink,gold,0.36+mid*0.49));
+                }
+            }
+
+            void Diver()
+            {
+                double x=width*0.414+6*Sin(t*0.55),y=height*0.42+3*Sin(t*1.23);
+                double reach=Option("torch")*74;
+                double tx=x+19,ty=y+8,angle=0.28+0.19*Sin(t*0.69);
+                for(int i=Math.Max(0,X(tx));i<w;i++)
+                {
+                    double dx=i/unit-tx,cy=ty+dx*angle,r=1.4+dx*(0.16+0.065*mid);
+                    if (dx>reach) break;
+                    for(int j=Math.Max(0,X(cy-r));j<Math.Min(h,X(cy+r)+1);j++)
+                    {
+                        double d=(j/unit-cy)/r;
+                        double power=Sat(1-d*d)*Sat(1-dx/reach)*(0.55+0.34*bass);
+                        int index=j*w+i;
+                        pixels[index]=Mix(pixels[index],foam,power);
+                    }
+                }
+                for(int leg=-1;leg<=1;leg+=2)
+                {
+                    double kick=leg*Sin(2.7*t)*(6+mid*2);
+                    double knee=x-24,ky=y+7+leg*4+kick*0.34,fy=ky-7+kick;
+                    int c=leg<0 ? deep : ink;
+                    Stroke(x-11,y+4,knee,ky,5,c);
+                    Stroke(knee,ky,x-34,fy,4,c);
+                    Tri(x-33,fy,x-48,fy-4+kick*0.5,x-48,fy+2+kick*0.5,gold);
+                    Stroke(x-34,fy,x-48,fy+kick*0.5,1,ink);
+                }
+                Stroke(x-14,y+4,x+2,y,11,ink);
+                Stroke(x-15,y-2,x-2,y-5,6,deep);
+                Stroke(x-15,y-3,x-3,y-6,5,gold);
+                Stroke(x-14,y-4,x-4,y-6,1,white);
+                Stroke(x-11,y-6,x-8,y+7,2,ink);
+                Stroke(x-2,y-7,x-1,y-2,2,ink);
+                Oval(x+6,y-2,5.8,6,ink);
+                Stroke(x+6,y-4,x+11,y-4,3.5,foam);
+                Stroke(x+8,y-4,x+11,y-4,1,aqua);
+                Stroke(x-12,y+6,x-6,y+5,1,gold);
+                Dot(X(x+10),X(y-5),white);
+                Stroke(x+10,y+1,x+14,y+3,2,deep);
+                Stroke(x+14,y+3,x+11,y+6,1,ink);
+                Stroke(x+11,y+6,x-2,y,1,ink);
+                Stroke(x-4,y+1,x+4,y+11,4,ink);
+                Stroke(x+4,y+11,x+16,y+8,3,ink);
+                Stroke(x+13,y+7,tx,ty,2.5,gold);
+                Oval(tx,ty,1.6,1.6,white);
+                int n=(int)Option("bubbles");
+                for (int k=0;k<n;k++)
+                {
+                    double p=Frac(t*0.31+k/(double)n);
+                    double bx=x+14-p*8+(1+4*p)*Sin(k+t*2),by=y-p*(y+3);
+                    double r=(0.35+Seed(k+56)*1.05)*(1+p*0.5+high*0.36);
+                    Oval(bx,by,r,r,foam);
+                    if (X(r)>1) Oval(bx,by,r*0.67,r*0.67,sea);
+                    Dot(X(bx),X(by-r),white);
+                }
+            }
+
+            void Shark()
+            {
+                double s=Option("size"),x=width*0.5+6*Sin(t*0.47),y=height*0.5+4*Sin(t*0.82);
+                double kick=(3.5+mid*3)*Sin(t*1.75);
+                int skin=Mix(ink,sea,0.37),fin=Mix(ink,deep,0.56);
+                // Swept dorsal, pectoral and crescent tail fins behind the spotted flank.
+                Tri(x-18*s,y-8*s,x-20*s,y-28*s,x+3*s,y-9*s,skin);
+                Tri(x-23*s,y-5*s,x-35*s,y-14*s,x-31*s,y-4*s,skin);
+                Oval(x-49*s,y+kick,4*s,3*s,fin);
+                Tri(x-41*s,y+kick,x-62*s,y+kick-24*s,x-52*s,y+kick+2*s,fin);
+                Tri(x-43*s,y+kick,x-59*s,y+kick+17*s,x-52*s,y+kick-1*s,fin);
+                Tri(x+25*s,y+6*s,x+3*s,y+25*s,x+7*s,y+7*s,fin);
+                double spots=Option("spots");
+                int n=Math.Max(1,(int)Math.Ceiling(103*s*unit));
+                for (int j=0;j<=n;j++)
+                {
+                    double u=j/(double)n;
+                    double cy=y+kick*(1-u)*(1-u)-2*s*Sin(u*3.14);
+                    double radius=s*(2+13*Sin(1.66*u)*Math.Sqrt(Sat((1-u)*7)));
+                    for(int i=-X(radius);i<=X(radius);i++)
+                    {
+                        double v=i/(double)Math.Max(1,X(radius));
+                        int c=Mix(skin,sea,0.23-0.37*v+0.08*Sin(u*14+t));
+                        if (v>0.51+0.08*Sin(10*u)) c=Mix(sea,foam,0.24+v*0.44);
+                        else
+                        {
+                            double row=(v+1)*4, col=23*u+0.5*Math.Round(row);
+                            double a=col-Math.Round(col),b=row-Math.Round(row);
+                            double speck=Sat(1.5-14*(a*a+b*b));
+                            c=Mix(c,foam,(speck*0.85+0.13*Ridge(a,0.07))*spots*(0.74+0.25*high));
+                        }
+                        Dot(X(x-49*s)+j,X(cy)+i,c);
+                    }
+                }
+                for(int i=0;i<5;i++) Stroke(x+(20+i*2)*s,y-3*s,x+(19+i*2)*s,y+4*s,1.1*s,ink);
+                Tri(x+18*s,y+3*s,x-13*s,y+(30+bass*3)*s,x-1*s,y+6*s,fin);
+                Stroke(x+17*s,y+4*s,x-12*s,y+(30+bass*3)*s,1,sea);
+                Oval(x+42*s,y-2*s,1.9*s,1.9*s,ink);
+                Dot(X(x+42*s),X(y-3*s),white);
+                Stroke(x+42*s,y+5*s,x+53*s,y+2*s,1.5*s,ink);
+                for (int k=0;k<(int)Option("escorts");k++)
+                {
+                    double px=x+s*(93*Seed(k+17)-42)+4*Sin(t+k);
+                    double py=y+s*(k%2==0 ? -1 : 1)*(18+10*Seed(k+88))+2*Sin(t*2+k);
+                    Oval(px,py,3,0.9,foam);
+                    Tri(px-2,py,px-5,py-1.5,px-5,py+1.5,gold);
+                    Dot(X(px+2),X(py),ink);
+                }
+            }
+        }
+
 
         // Journey keeps a separate wall clock so a loud track never cuts a scene short.
         double journeyPhase;
@@ -1662,7 +2205,7 @@ namespace TermVis
                     int[] stops=ThemeStops[id];
                     for(int j=0;j<stops.Length;j++) scr.Set(w-2-stops.Length+j,y,'█',stops[j],back);
                 }
-                if(picker==1 && id>=32 && w>=22) scr.Text(w-7,y,"NEW",accent,back);
+                if(picker==1 && id>=37 && w>=22) scr.Text(w-7,y,"NEW",accent,back);
             }
             if(matches.Count==0) line(3," No match. Backspace to edit",accent,bg);
             line(rows+3," Enter keep   Esc undo",accent,bg);
@@ -2324,6 +2867,7 @@ namespace TermVis
             float response = SceneValue("response");
             float bass = Clamp01(Average(effectSmooth.V, 0, 10) * response), energy = Clamp01(Average(effectSmooth.V, 0, 64) * response);
             effectTime += dt * EffectSpeed * (0.35 + bass * 1.3);
+            if (Mode >= 37) { marine.Draw(this,vh,dt,bass,response); return; }
             if (Mode >= 32) { DrawJourney(vh,dt,bass,response); return; }
             if (Mode >= 28) { DrawVista(vh, bass); return; }
             if (Mode >= 22) { DrawPrism(vh, bass); return; }
@@ -2845,7 +3389,7 @@ namespace TermVis
             {
                 "DMZ TermVis controls",
                 "",
-                "M / Shift+M  next / previous mode (37 modes)",
+                "M / Shift+M  next / previous mode (43 modes)",
                 "1-8          original modes: bars through scope",
                 "9/0/-/=      kaleido / tendrils / cells / terrain",
                 "Space        play / pause music",
@@ -2935,25 +3479,27 @@ namespace TermVis
                 string a = args[i].TrimStart('-', '/').ToLowerInvariant();
                 if (a == "h" || a == "help" || a == "?")
                 {
-                    Console.WriteLine("DMZ TermVis 1.6 - terminal audio visualizer");
+                    Console.WriteLine("DMZ TermVis 1.7 - terminal audio visualizer");
                     Console.WriteLine();
                     Console.WriteLine("Usage: termvis [options]");
                     Console.WriteLine("  --mic                 Windows: visualize the microphone instead of system audio");
                     Console.WriteLine("  --system              Windows: visualize system audio (default)");
                     Console.WriteLine("                        (macOS always uses the default input device)");
-                    Console.WriteLine("  --mode <name|1-37>    bars, mirror, wave, waterfall, rain, code, radial, scope,");
+                    Console.WriteLine("  --mode <name|1-43>    bars, mirror, wave, waterfall, rain, code, radial, scope,");
                     Console.WriteLine("                        retro, warp, tunnel, nebula, radar, reactor,");
                     Console.WriteLine("                        ocean, reef, jellyfish, aurora, kaleido, tendrils, cells, terrain,");
                     Console.WriteLine("                        mandala, marble, eclipse, silk, prism, rosette,");
                     Console.WriteLine("                        skyline, saturn, helix, fireworks,");
-                    Console.WriteLine("                        morpho, mercury, cathedral, infinity, journey");
+                    Console.WriteLine("                        morpho, mercury, cathedral, infinity, journey,");
+                    Console.WriteLine("                        castaway, regatta, shoal, scuba, whaleshark, voyage");
                     Console.WriteLine("  --theme <name>        fire, ocean, neon, matrix, rainbow, mono, synthwave,");
                     Console.WriteLine("                        cyberpunk, sunset, amber, ice, toxic, blood, vapor, phosphor,");
                     Console.WriteLine("                        arcade, starlight, laser, cosmic, sonar, plasma,");
                     Console.WriteLine("                        lagoon, coral, abyss, borealis,");
                     Console.WriteLine("                        lotus, sorbet, supernova, orchid, dichroic, opal,");
                     Console.WriteLine("                        afterhours, solstice, ion, festival,");
-                    Console.WriteLine("                        papillon, quicksilver, mosaic, ultraviolet, lucid");
+                    Console.WriteLine("                        papillon, quicksilver, mosaic, ultraviolet, lucid,");
+                    Console.WriteLine("                        hibiscus, spinnaker, parrotfish, diveblue, pelagic, atoll");
                     Console.WriteLine("  --effectspeed <n>     set all scene speeds, 0.25..4 (legacy shortcut)");
                     Console.WriteLine("  --effectdetail <n>    set scene count multipliers, 0.5..2 (legacy shortcut)");
                     Console.WriteLine("  --jellyfish.count <n> jellyfish count, 1..20");

@@ -2,8 +2,8 @@
 
 A real-time audio visualizer that runs entirely in your terminal. It turns music into animated text using colored block characters, braille dots and scrolling code. It's a single standalone program with nothing to install.
 
-- **37 modes:** Morpho, Mercury, Cathedral, Infinity, Journey, Skyline, Saturn, Helix, Fireworks, Mandala, Marble, Eclipse, Silk, Prism, Rosette, Kaleido, Tendrils, Cells, Terrain, Retro, Warp, Tunnel, Nebula, Radar, Reactor, Ocean, Reef, Jellyfish, Aurora, plus the original Bars, Mirror, Wave (oscilloscope), Waterfall (spectrogram), Rain (falling code), Code (scrolling source code lit up by the spectrum), Radial, and **Scope**, a true XY oscilloscope for [oscilloscope music](#oscilloscope-music-scope-mode)
-- **40 color themes:** Papillon, Quicksilver, Mosaic, Ultraviolet, Lucid, Afterhours, Solstice, Ion, Festival, Lotus, Sorbet, Supernova, Orchid, Dichroic, Opal, Arcade, Starlight, Laser, Cosmic, Sonar, Plasma, Lagoon, Coral, Abyss, Borealis, plus Fire, Ocean, Neon, Matrix, Rainbow, Mono, Synthwave, Cyberpunk, Sunset, Amber, Ice, Toxic, Blood, Vapor, Phosphor
+- **43 modes:** Castaway, Regatta, Shoal, Scuba, Whaleshark, Voyage, Morpho, Mercury, Cathedral, Infinity, Journey, Skyline, Saturn, Helix, Fireworks, Mandala, Marble, Eclipse, Silk, Prism, Rosette, Kaleido, Tendrils, Cells, Terrain, Retro, Warp, Tunnel, Nebula, Radar, Reactor, Ocean, Reef, Jellyfish, Aurora, plus the original Bars, Mirror, Wave (oscilloscope), Waterfall (spectrogram), Rain (falling code), Code (scrolling source code lit up by the spectrum), Radial, and **Scope**, a true XY oscilloscope for [oscilloscope music](#oscilloscope-music-scope-mode)
+- **46 color themes:** Hibiscus, Spinnaker, Parrotfish, Diveblue, Pelagic, Atoll, Papillon, Quicksilver, Mosaic, Ultraviolet, Lucid, Afterhours, Solstice, Ion, Festival, Lotus, Sorbet, Supernova, Orchid, Dichroic, Opal, Arcade, Starlight, Laser, Cosmic, Sonar, Plasma, Lagoon, Coral, Abyss, Borealis, plus Fire, Ocean, Neon, Matrix, Rainbow, Mono, Synthwave, Cyberpunk, Sunset, Amber, Ice, Toxic, Blood, Vapor, Phosphor
 - **4 glyph styles** for bars: Blocks, ASCII, Code, Dots
 - A **context-aware settings panel** with controls for the selected effect and automatically saved preferences
 - **Windows:** visualizes whatever your PC is playing (no setup needed), or the microphone
@@ -11,13 +11,13 @@ A real-time audio visualizer that runs entirely in your terminal. It turns music
 
 ## Download
 
-Find published builds on the [DMZ TermVis releases page](https://github.com/dmz34705/DMZ-TermVis/releases). The new scenes require version 1.6 or later.
+Find published builds on the [DMZ TermVis releases page](https://github.com/dmz34705/DMZ-TermVis/releases). The new scenes require version 1.7 or later.
 
 | System | File |
 |---|---|
-| Windows 10/11 (64-bit) | `DMZ-TermVis-1.6-windows-x64.zip` |
-| Mac with Apple Silicon (M1 and later) | `DMZ-TermVis-1.6-macos-arm64.tar.gz` |
-| Mac with Intel processor | `DMZ-TermVis-1.6-macos-intel-x64.tar.gz` |
+| Windows 10/11 (64-bit) | `DMZ-TermVis-1.7-windows-x64.zip` |
+| Mac with Apple Silicon (M1 and later) | `DMZ-TermVis-1.7-macos-arm64.tar.gz` |
+| Mac with Intel processor | `DMZ-TermVis-1.7-macos-intel-x64.tar.gz` |
 
 ### Windows
 
@@ -31,13 +31,13 @@ It looks best in **Windows Terminal**, the default on Windows 11. If Windows Sma
 
 TermVis isn't registered with Apple, so macOS needs a one-time setup before it will run it. Do these steps in **Terminal**, not by double-clicking files in Finder.
 
-1. **Extract the download.** Double-click the `.tar.gz` file in your Downloads folder. This creates a folder like `DMZ-TermVis-1.6-macos-arm64`.
+1. **Extract the download.** Double-click the `.tar.gz` file in your Downloads folder. This creates a folder like `DMZ-TermVis-1.7-macos-arm64`.
 
 2. **Open Terminal** (Applications → Utilities → Terminal, or press ⌘ Space and type *Terminal*).
 
 3. **Go to the folder.** Use `macos-intel-x64` instead if you downloaded the Intel version:
    ```sh
-   cd ~/Downloads/DMZ-TermVis-1.6-macos-arm64
+   cd ~/Downloads/DMZ-TermVis-1.7-macos-arm64
    ```
 
 4. **Run the one-time setup:**
@@ -55,7 +55,7 @@ TermVis isn't registered with Apple, so macOS needs a one-time setup before it w
 
 6. **Allow microphone access.** The first time, macOS asks whether Terminal may use the microphone. Click **Allow**. TermVis needs this to hear any audio, including system audio through BlackHole.
 
-Next time, open Terminal and run `cd ~/Downloads/DMZ-TermVis-1.6-macos-arm64` and then `./termvis`. You can move the folder anywhere you like and `cd` there instead.
+Next time, open Terminal and run `cd ~/Downloads/DMZ-TermVis-1.7-macos-arm64` and then `./termvis`. You can move the folder anywhere you like and `cd` there instead.
 
 #### macOS troubleshooting
 
@@ -101,6 +101,23 @@ To go back, set Output to your speakers and Input to your microphone.
 ## Find effects and colors
 
 Press **F** for effects or **L** for palettes with color swatches. Type part of a name to filter, use Backspace to edit, and browse with Up/Down. Changes preview live. Press Enter to keep the selection or Esc to restore the original. From Tab settings, press Enter on Mode or Color theme to open the same picker. Home/End and Page Up/Down jump through both pickers and settings.
+
+## Ocean scenes in 1.7
+
+Press **F**, type **Voyage**, press **Enter**, then **T** for the Atoll palette. A wide window around 160 columns by 45 rows gives the palms, fins and rigging room to show. For more detail, maximize the terminal and reduce its font size.
+
+| # | Scene | What the music changes | Tab controls | Suggested palette |
+|---|---|---|---|---|
+| 38 | Castaway | Bass moves the surf, mids bend the palms and highs catch the light on the water. Switch on Moonlight for stars and glowing waves. | Moonlight, palm trees, sun size, surf height | Hibiscus |
+| 39 | Regatta | Sailboats rise on the bass, their sails fill with the mids and sunlight glints across the waves. | Sailboats, sail size, ocean swell | Spinnaker |
+| 40 | Shoal | A school of striped fish swims above branching coral. Different frequencies light shafts of water and lift the reef. | Reef fish, fish size, coral density | Parrotfish |
+| 41 | Scuba | A diver explores a sunken boat. Bass brightens the torch, mids drive the fins and highs swell the bubbles. | Torch reach, bubble count, wreck size | Diveblue |
+| 42 | Whaleshark | A spotted whale shark cruises with pilot fish. Its fins, tail and spots respond to lows, mids and highs. | Shark size, pilot fish, spot brightness | Pelagic |
+| 43 | Voyage | Castaway → Regatta → Shoal → Scuba → Whaleshark, then back to the island. | Seconds per scene, crossfade length | Atoll |
+
+Each mode remembers **Motion speed** and **Audio response**. Voyage uses its own speed, audio response and selected palette, plus the appearance controls you set in each individual scene. Its default interval is 20 seconds, including a four-second crossfade. Set **Crossfade length** to 0% for a direct cut or up to 50% for a longer dissolve. The interval stays steady as the music changes.
+
+For a night sail, try `termvis.exe --mode castaway --theme hibiscus --castaway.night 1`. For a quick tour, try `termvis.exe --mode voyage --theme atoll --voyage.seconds 6 --voyage.fade 0.2`. On macOS use `./termvis` in place of `termvis.exe`.
 
 ## Journey and the new scenes in 1.6
 
@@ -163,7 +180,7 @@ Press **M / Shift+M** to browse all modes, or use **Tab → Mode**. Press **T** 
 
 The **Tab settings panel follows the selected mode**. Change its first row, **Mode**, with Left/Right and the controls update immediately. Unrelated settings are hidden: Scope shows beam controls, Rain shows rain controls, and Jellyfish shows jellyfish controls. The title names the current effect. Use Up/Down to select a setting and Left/Right to adjust it; changes appear immediately behind the panel.
 
-All twenty-nine scenes have their own **Motion speed** and **Audio response**, plus these controls:
+All thirty-five scenes have their own **Motion speed** and **Audio response**, plus these controls:
 
 | Effect | Appearance controls |
 |---|---|
@@ -224,7 +241,7 @@ Press **H** at any time to see these on screen, or **Tab** to open the settings 
 | Key | Action |
 |---|---|
 | **F** / **L** | Search and preview effects / palettes |
-| **M** / **Shift+M** | Next / previous mode (all 37) |
+| **M** / **Shift+M** | Next / previous mode (all 43) |
 | **1–8** | Jump to an original mode (Bars through Scope) |
 | **9 / 0 / - / =** | Kaleido / Tendrils / Cells / Terrain |
 | **Space** | Play / pause music |
@@ -274,19 +291,21 @@ All modes use the current color theme and gain/smoothing settings. Try Neon or V
 termvis [options]
   --mic                 Windows: visualize the microphone instead of system audio
   --system              Windows: visualize system audio (default)
-  --mode <name|1-37>    bars, mirror, wave, waterfall, rain, code, radial, scope,
+  --mode <name|1-43>    bars, mirror, wave, waterfall, rain, code, radial, scope,
                         retro, warp, tunnel, nebula, radar, reactor,
                         ocean, reef, jellyfish, aurora, kaleido, tendrils, cells, terrain,
                         mandala, marble, eclipse, silk, prism, rosette,
                         skyline, saturn, helix, fireworks,
-                        morpho, mercury, cathedral, infinity, journey
+                        morpho, mercury, cathedral, infinity, journey,
+                        castaway, regatta, shoal, scuba, whaleshark, voyage
   --theme <name>        fire, ocean, neon, matrix, rainbow, mono, synthwave,
                         cyberpunk, sunset, amber, ice, toxic, blood, vapor, phosphor,
                         arcade, starlight, laser, cosmic, sonar, plasma,
                         lagoon, coral, abyss, borealis,
                         lotus, sorbet, supernova, orchid, dichroic, opal,
                         afterhours, solstice, ion, festival,
-                        papillon, quicksilver, mosaic, ultraviolet, lucid
+                        papillon, quicksilver, mosaic, ultraviolet, lucid,
+                        hibiscus, spinnaker, parrotfish, diveblue, pelagic, atoll
   --effectspeed <n>     set all scene speeds, 0.25..4 (legacy shortcut)
   --effectdetail <n>    set scene count multipliers, 0.5..2 (legacy shortcut)
   --jellyfish.count <n> jellyfish count, 1..20
